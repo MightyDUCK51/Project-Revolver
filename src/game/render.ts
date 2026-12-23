@@ -357,6 +357,16 @@ function wrapCaption(
   });
 }
 
+export const SELECTOR_BANNER = {
+  title: "CLINIC 9",
+  subtitle: "CLINIC 9 // GRAFT COMPATIBILITY TERMINAL",
+  doctor: "Dr. Iona Voss: two anchor rigs are graft-ready.",
+} as const;
+
+export function selectorBannerLines(): string[] {
+  return [SELECTOR_BANNER.title, SELECTOR_BANNER.subtitle, SELECTOR_BANNER.doctor];
+}
+
 export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   px(ctx, 0, 0, VIEW_W, VIEW_H, "#221E1A");
   px(ctx, 40, 78, 240, 46, "#3A342C");
@@ -365,9 +375,9 @@ export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = PALETTE.hud;
   ctx.font = "8px monospace";
   ctx.textAlign = "center";
-  ctx.fillText("CLINIC 9", VIEW_W / 2, 22);
+  ctx.fillText(SELECTOR_BANNER.title, VIEW_W / 2, 22);
   ctx.font = "6px monospace";
-  ctx.fillText("CLINIC 9 // GRAFT COMPATIBILITY TERMINAL", VIEW_W / 2, 34);
-  ctx.fillText("Dr. Iona Voss: two anchor rigs are graft-ready.", VIEW_W / 2, 44);
+  ctx.fillText(SELECTOR_BANNER.subtitle, VIEW_W / 2, 34);
+  ctx.fillText(SELECTOR_BANNER.doctor, VIEW_W / 2, 44);
 }
 

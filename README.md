@@ -1,8 +1,8 @@
-# Project Revolver
+# Chamber-6
 
-Playable web build for the locked vertical-slice cut `2026-12-22`.
+Playable web build for Visual Polish v1, locked cut `2026-12-23`.
 
-This branch ships **Gate 3** on top of Gates 1 and 2: `AC-1` boot/intro through Clinic 9, `AC-2` Chassis-Shifter and Chemist, `AC-3` Salvage Basin combat and Pump-House 04 portal, `AC-4` contaminated-water hazards, `AC-5` repeatable Foreman Vex fight, `AC-6` Rare / Legendary / prototype Exotic loot with a minimal loadout, and `AC-7` live HUD accuracy plus clean death/respawn in Salvage Basin.
+This branch ships **Gate 1** of Visual Polish v1 on top of the merged Vertical Slice v1 (`2026-12-22`): `AC-1` one Clinic 9 banner naming Dr. Iona Voss on the operating-table selector, and `AC-2` a locked 320x180 pixel grid with integer canvas scaling and nearest-neighbor sampling. Gameplay, combat, hazards, boss, loot, and respawn rules from cut `2026-12-22` are unchanged.
 
 ## Play
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports `gate: 3`.
+The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports name `Chamber-6`, cut `2026-12-23`, and `gate: 1`.
 
 Deterministic loot QA: open `/?seed=fx04-gate2`.
 
@@ -32,7 +32,7 @@ Deterministic loot QA: open `/?seed=fx04-gate2`.
 
 ## Scope fence
 
-Gate 3 does not include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, art polish, or audio polish.
+Visual Polish Gate 1 does not recolor the palette, add sprites or tilesets, change gameplay rules, or include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, or audio polish.
 
 ## Verify
 

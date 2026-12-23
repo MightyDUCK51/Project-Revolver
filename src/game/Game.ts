@@ -1,4 +1,5 @@
 import { BUILD_SHA } from "../generated-sha";
+import { integerCanvasScale } from "./display";
 import { createBoss, updateBoss } from "./boss";
 import { abilitiesFor, CLASS_KITS, moveSpeedFor, radiusFor } from "./classes";
 import {
@@ -41,6 +42,7 @@ import {
   drawReticle,
   drawSelectorBackdrop,
   drawZone,
+  selectorBannerLines,
   followCamera,
   worldToScreen,
   type Camera,
@@ -105,6 +107,7 @@ export class Game {
     this.canvas = canvas;
     this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
+    this.canvas.style.imageRendering = "pixelated";
     this.input = new Input(canvas);
     this.hud = new Hud();
     this.seed = readQuerySeed(window.location.search) ?? `live-${Date.now()}`;
@@ -116,6 +119,7 @@ export class Game {
     this.exposeDebug();
     this.fitStage();
     window.addEventListener("resize", () => this.fitStage());
+    window.visualViewport?.addEventListener("resize", () => this.fitStage());
     void this.loadVersion();
   }
 
@@ -162,9 +166,19 @@ export class Game {
   private fitStage(): void {
     const stage = document.getElementById("stage");
     if (!stage) return;
-    const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)));
-    stage.style.width = `${VIEW_W * scale}px`;
-    stage.style.height = `${VIEW_H * scale}px`;
+    const availW = window.visualViewport?.width ?? window.innerWidth;
+    const availH = window.visualViewport?.height ?? window.innerHeight;
+    const scale = integerCanvasScale(availW, availH, VIEW_W, VIEW_H);
+    const cssW = VIEW_W * scale;
+    const cssH = VIEW_H * scale;
+    stage.style.width = `${cssW}px`;
+    stage.style.height = `${cssH}px`;
+    this.canvas.style.width = `${cssW}px`;
+    this.canvas.style.height = `${cssH}px`;
+    if (this.canvas.width !== VIEW_W) this.canvas.width = VIEW_W;
+    if (this.canvas.height !== VIEW_H) this.canvas.height = VIEW_H;
+    this.ctx.imageSmoothingEnabled = false;
+    stage.dataset.pixelScale = String(scale);
   }
 
   private frame(now: number): void {
@@ -723,6 +737,9 @@ export class Game {
       comms: this.comms,
       introTitle: beatAt(this.introElapsed).beat.title,
       introCaption: beatAt(this.introElapsed).beat.caption,
+      selectorBanner: this.scene === "selector" ? selectorBannerLines() : null,
+      pointer: this.input.canvasPoint(),
+      pixelScale: Number(document.getElementById("stage")?.dataset.pixelScale ?? "1"),
       seed: this.seed,
       hazards: HAZARD_ZONES.map((hazard) => {
         const status = this.hazards.statuses.find((entry) => entry.id === hazard.id);
