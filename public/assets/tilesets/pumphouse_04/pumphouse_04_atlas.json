@@ -1,0 +1,573 @@
+{
+  "frames": {
+    "ph_concrete_01": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_concrete_02": {
+      "frame": {
+        "x": 22,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_grate_01": {
+      "frame": {
+        "x": 42,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_grate_02": {
+      "frame": {
+        "x": 62,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_rust_plate_01": {
+      "frame": {
+        "x": 2,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_rust_plate_02": {
+      "frame": {
+        "x": 22,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_hazard_stripe_h": {
+      "frame": {
+        "x": 42,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_hazard_stripe_v": {
+      "frame": {
+        "x": 62,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_wall_top": {
+      "frame": {
+        "x": 2,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_wall_face": {
+      "frame": {
+        "x": 22,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_pipe_h": {
+      "frame": {
+        "x": 42,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_pipe_v": {
+      "frame": {
+        "x": 62,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_valve_pad_01": {
+      "frame": {
+        "x": 2,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_blight_stain_01": {
+      "frame": {
+        "x": 22,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "ph_catwalk_edge_s": {
+      "frame": {
+        "x": 42,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "ph_catwalk_edge_n": {
+      "frame": {
+        "x": 62,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    }
+  },
+  "meta": {
+    "app": "Chamber-6 art pipeline (script-generated)",
+    "image": "pumphouse_04_extruded_2px.png",
+    "rawImage": "pumphouse_04_raw_16x16.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 80,
+      "h": 80
+    },
+    "rawSize": {
+      "w": 64,
+      "h": 64
+    },
+    "grid": {
+      "cols": 4,
+      "rows": 4
+    },
+    "scale": "1",
+    "extrude": 2,
+    "cellSize": 20,
+    "tileSize": 16,
+    "placeholder": true,
+    "label": "PLACEHOLDER / BLOCKOUT - script-generated 16x16 map-test tiles, not finished art. Final PixelLab terrain art pending.",
+    "tileset": "pumphouse_04"
+  }
+}

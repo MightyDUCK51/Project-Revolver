@@ -1,0 +1,573 @@
+{
+  "frames": {
+    "sb_earth_01": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_earth_02": {
+      "frame": {
+        "x": 22,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_silt_01": {
+      "frame": {
+        "x": 42,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_silt_02": {
+      "frame": {
+        "x": 62,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 0,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 0
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_asphalt_01": {
+      "frame": {
+        "x": 2,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_asphalt_02": {
+      "frame": {
+        "x": 22,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_sidewalk_01": {
+      "frame": {
+        "x": 42,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_clinic_floor_01": {
+      "frame": {
+        "x": 62,
+        "y": 22,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 20,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 1
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": true
+    },
+    "sb_curb_n": {
+      "frame": {
+        "x": 2,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_curb_s": {
+      "frame": {
+        "x": 22,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_curb_e": {
+      "frame": {
+        "x": 42,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_curb_w": {
+      "frame": {
+        "x": 62,
+        "y": 42,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 40,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 2
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_wall_top": {
+      "frame": {
+        "x": 2,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 0,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 0,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_wall_face": {
+      "frame": {
+        "x": 22,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 20,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 1,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_rubble_01": {
+      "frame": {
+        "x": 42,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 40,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 2,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    },
+    "sb_clinic_door_01": {
+      "frame": {
+        "x": 62,
+        "y": 62,
+        "w": 16,
+        "h": 16
+      },
+      "cell": {
+        "x": 60,
+        "y": 60,
+        "w": 20,
+        "h": 20
+      },
+      "gridIndex": {
+        "col": 3,
+        "row": 3
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "extrude": 2,
+      "tileSize": 16,
+      "placeholder": true,
+      "walkableGround": false
+    }
+  },
+  "meta": {
+    "app": "Chamber-6 art pipeline (script-generated)",
+    "image": "salvage_basin_extruded_2px.png",
+    "rawImage": "salvage_basin_raw_16x16.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 80,
+      "h": 80
+    },
+    "rawSize": {
+      "w": 64,
+      "h": 64
+    },
+    "grid": {
+      "cols": 4,
+      "rows": 4
+    },
+    "scale": "1",
+    "extrude": 2,
+    "cellSize": 20,
+    "tileSize": 16,
+    "placeholder": true,
+    "label": "PLACEHOLDER / BLOCKOUT - script-generated 16x16 map-test tiles, not finished art. Final PixelLab terrain art pending.",
+    "tileset": "salvage_basin"
+  }
+}
