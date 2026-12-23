@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,13 +17,28 @@ const SHA_ENV_KEYS = [
   "CURSOR_COMMIT_SHA",
 ];
 
+const BRANCH_ENV_KEYS = [
+  "REVOLVER_GIT_BRANCH",
+  "GITHUB_HEAD_REF",
+  "GITHUB_REF_NAME",
+  "CURSOR_GIT_BRANCH",
+  "BRANCH_NAME",
+  "HEAD_BRANCH",
+];
+
 const PLACEHOLDERS = new Set(["", "dev", "unknown", "null", "undefined"]);
+const MATCH_IGNORE = new Set(["COMMIT_SHA", "src/generated-sha.ts", "public/version.json"]);
 
 export function isRealSha(value) {
   if (!value) return false;
   const sha = String(value).trim();
   if (PLACEHOLDERS.has(sha.toLowerCase())) return false;
   return /^[0-9a-f]{7,40}$/i.test(sha);
+}
+
+export function gitBlobSha(buffer) {
+  const body = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  return createHash("sha1").update(`blob ${body.length}\0`).update(body).digest("hex");
 }
 
 function fromEnv() {
@@ -82,37 +98,98 @@ function fromCommittedFile(root) {
   return isRealSha(sha) ? sha : null;
 }
 
-async function fromGitHub() {
+function branchFromEnv() {
+  for (const key of BRANCH_ENV_KEYS) {
+    const value = process.env[key]?.trim();
+    if (value && value !== "HEAD" && !value.startsWith("refs/")) return value;
+    const refMatch = value?.match(/^refs\/heads\/(.+)$/);
+    if (refMatch) return refMatch[1];
+  }
+  return null;
+}
+
+async function githubJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "project-revolver-build",
+      "Cache-Control": "no-cache",
+    },
+  });
+  if (!response.ok) return null;
+  return response.json();
+}
+
+async function candidateHeads(repo) {
+  const stamp = Date.now();
+  const seen = new Set();
+  const heads = [];
+
+  const push = (sha, ref, rank) => {
+    if (!isRealSha(sha) || seen.has(sha)) return;
+    seen.add(sha);
+    heads.push({ sha, ref, rank });
+  };
+
+  const envBranch = branchFromEnv();
+  if (envBranch) {
+    const commit = await githubJson(
+      `https://api.github.com/repos/${repo}/commits/${encodeURIComponent(envBranch)}?sha=${stamp}`,
+    );
+    if (commit?.sha) push(commit.sha, envBranch, 0);
+  }
+
+  const pulls = await githubJson(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=30&sha=${stamp}`);
+  if (Array.isArray(pulls)) {
+    for (const pull of pulls) {
+      push(pull?.head?.sha, pull?.head?.ref ?? `pr-${pull?.number}`, 1);
+    }
+  }
+
+  const branches = await githubJson(`https://api.github.com/repos/${repo}/branches?per_page=100&sha=${stamp}`);
+  if (Array.isArray(branches)) {
+    for (const branch of branches) {
+      const name = branch?.name;
+      const rank = name === "main" || name === "master" ? 3 : 2;
+      push(branch?.commit?.sha, name, rank);
+    }
+  }
+
+  heads.sort((a, b) => a.rank - b.rank);
+  return heads;
+}
+
+async function commitMatchesWorkspace(repo, root, sha) {
+  const tree = await githubJson(
+    `https://api.github.com/repos/${repo}/git/trees/${sha}?recursive=1&sha=${Date.now()}`,
+  );
+  if (!tree || !Array.isArray(tree.tree) || tree.truncated) return false;
+
+  for (const entry of tree.tree) {
+    if (entry.type !== "blob" || MATCH_IGNORE.has(entry.path)) continue;
+    const localPath = join(root, entry.path);
+    if (!existsSync(localPath)) return false;
+    if (gitBlobSha(readFileSync(localPath)) !== entry.sha) return false;
+  }
+  return true;
+}
+
+async function fromGitHub(root) {
   if (process.env.REVOLVER_SKIP_GITHUB_SHA === "1") return null;
   const repo = process.env.GITHUB_REPOSITORY || "MightyDUCK51/Project-Revolver";
-  const stamp = Date.now();
-  const urls = [
-    `https://api.github.com/repos/${repo}/commits/main?sha=${stamp}`,
-    `https://api.github.com/repos/${repo}/pulls/1?sha=${stamp}`,
-    `https://api.github.com/repos/${repo}/commits/cursor/gate1-playable-loop-3967?sha=${stamp}`,
-  ];
-  for (const url of urls) {
-    try {
-      const response = await fetch(url, {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "project-revolver-build",
-          "Cache-Control": "no-cache",
-        },
-      });
-      if (!response.ok) continue;
-      const data = await response.json();
-      const sha = data?.head?.sha || data?.sha;
-      if (isRealSha(sha)) return sha;
-    } catch {
-      // Publish builders may be offline; the committed COMMIT_SHA remains the fallback.
+  try {
+    const heads = await candidateHeads(repo);
+    for (const head of heads) {
+      if (await commitMatchesWorkspace(repo, root, head.sha)) return head.sha;
     }
+  } catch {
+    // Publish builders may be offline; COMMIT_SHA remains the last-resort fallback.
   }
   return null;
 }
 
 export async function resolveSha(root) {
-  return fromEnv() || fromGit(root) || (await fromGitHub()) || fromCommittedFile(root);
+  return fromEnv() || fromGit(root) || (await fromGitHub(root)) || fromCommittedFile(root);
 }
 
 export async function requireSha(root) {
