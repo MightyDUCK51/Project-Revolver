@@ -1,0 +1,22 @@
+{
+  "name": "project-revolver",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Project Revolver vertical slice v1 — Gate 1 playable web build (cut 2026-12-22)",
+  "scripts": {
+    "dev": "node scripts/write-version.mjs && vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/write-version.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
