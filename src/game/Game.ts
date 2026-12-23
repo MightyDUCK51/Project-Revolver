@@ -27,7 +27,7 @@ import { beatAt, INTRO_BEATS, introDuration } from "./intro";
 import { addToInventory, createLoadout, equipItem, tickToast, unequipSlot } from "./loadout";
 import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
-import { BASIN_COMMS, BOSS_BARKS, MAREN_AFTER_PATROL, PATROL_OVERHEARD } from "./narrative";
+import { BASIN_COMMS, BOSS_BARKS, PATROL_OVERHEARD, VOSS_AFTER_PATROL } from "./narrative";
 import { angleTo, dist } from "./math";
 import { VIEW_H, VIEW_W } from "./palette";
 import {
@@ -95,7 +95,7 @@ export class Game {
   private bossBarkHalf = false;
   private bossBarkDeath = false;
   private patrolHeard = false;
-  private marenAfterPatrol = false;
+  private vossAfterPatrol = false;
   private deaths = 0;
   private lastDeathCause: "hazard" | "boss" | "combat" | null = null;
 
@@ -225,7 +225,7 @@ export class Game {
     this.bossKills = 0;
     this.scene = "basin";
     this.patrolHeard = false;
-    this.marenAfterPatrol = false;
+    this.vossAfterPatrol = false;
     this.deaths = 0;
     this.lastDeathCause = null;
     this.showComms(`${BASIN_COMMS.speaker}: ${BASIN_COMMS.line}`, 6);
@@ -425,14 +425,14 @@ export class Game {
       const near = living.some(
         (enemy) => enemy.aggro || dist(this.player!.x, this.player!.y, enemy.x, enemy.y) < 96,
       );
-      if (near) {
+      if (near && !this.comms) {
         this.showComms(PATROL_OVERHEARD, 8);
         this.patrolHeard = true;
       }
     }
-    if (!this.marenAfterPatrol && this.basinEnemies.length > 0 && living.length === 0) {
-      this.showComms(MAREN_AFTER_PATROL, 9);
-      this.marenAfterPatrol = true;
+    if (!this.vossAfterPatrol && this.basinEnemies.length > 0 && living.length === 0) {
+      this.showComms(VOSS_AFTER_PATROL, 9);
+      this.vossAfterPatrol = true;
     }
   }
 

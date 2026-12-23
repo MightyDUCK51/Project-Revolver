@@ -118,9 +118,27 @@ test("Chamber-6 title and revised story lines", async ({ page }) => {
     .toBe("Blood-readout's flat. Tag 'em Chamber-6. Leave 'em for the scrap sweep.");
   await page.screenshot({ path: `${ARTIFACTS}/story_enforcer_intro.png` });
 
+  const clinicStart = Date.now();
+  while (Date.now() - clinicStart < 30_000) {
+    const snap = await state(page);
+    if (snap.introCaption === "Dr. Iona Voss opens the graft compatibility terminal.") break;
+    if (snap.scene === "selector") break;
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(80);
+  }
+  await expect
+    .poll(async () => (await state(page)).introCaption)
+    .toBe("Dr. Iona Voss opens the graft compatibility terminal.");
+  await page.screenshot({ path: `${ARTIFACTS}/story_voss_intro.png` });
+
   await skipIntro(page);
+  await expect(page.getByTestId("clinic-banner")).toContainText("Dr. Iona Voss");
+  await page.screenshot({ path: `${ARTIFACTS}/story_voss_selector.png` });
   await page.getByTestId("select-chassis-shifter").click();
   await expect.poll(async () => (await state(page)).scene).toBe("basin");
+  await expect.poll(async () => (await state(page)).comms ?? "").toContain("Dr. Iona Voss");
+  await expect(page.getByTestId("comms-line")).toContainText("Dr. Iona Voss: Rig radio: Dead Water, Live Wire.");
+  await page.screenshot({ path: `${ARTIFACTS}/story_voss_basin_comms.png` });
 
   const patrol = (await state(page)).enemies.find((enemy) => enemy.alive);
   expect(patrol).toBeTruthy();
@@ -134,7 +152,7 @@ test("Chamber-6 title and revised story lines", async ({ page }) => {
   await expect(page.getByTestId("comms-line")).toContainText(
     "Hold everything—your pre-war ID is on this chip. Stamped 'CHAMBER-6: VIABLE.' Revolver calls that a dead body. Don't ask me why I know otherwise.",
   );
-  await page.screenshot({ path: `${ARTIFACTS}/story_maren_after_patrol.png` });
+  await page.screenshot({ path: `${ARTIFACTS}/story_voss_after_patrol.png` });
 
   expect(errors, errors.join("\n")).toEqual([]);
 });
