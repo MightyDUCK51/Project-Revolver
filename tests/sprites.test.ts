@@ -76,4 +76,18 @@ describe("cleaned sprite catalogs", () => {
     expect(facingFromVector(-1, 0)).toBe("w");
     expect(facingFromVector(1, 0)).toBe("e");
   });
+
+  it("plays Chemist death frames and loops held cast frames", () => {
+    const player = createPlayer("chemist", 20, 20);
+    player.alive = false;
+    const death = chemistPose(player, clock({ facing: "e", deathTimer: 1.0 }));
+    expect(death.anim).toBe("death");
+    expect(death.path).toContain("chemist_death_e_06");
+    const west = chemistPose(player, clock({ facing: "w", deathTimer: 1.0 }));
+    expect(west.path).toContain("chemist_idle_w_01");
+    player.alive = true;
+    const cryo = chemistPose(player, clock({ cast: "cryo", time: 0.3 }));
+    expect(cryo.anim).toBe("cast_cryo");
+    expect(cryo.frame).toBe(4);
+  });
 });

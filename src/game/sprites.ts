@@ -70,7 +70,7 @@ export function chemistPose(player: PlayerState, clock: AnimClock): SpritePose {
     };
   }
   if (clock.cast) {
-    const frame = onceFrame(Math.max(0, 0.5 - clock.attackTimer), 5, 10);
+    const frame = loopFrame(clock.time, 5, 10);
     const anim = clock.cast === "cryo" ? "cast_cryo" : "cast_thermite";
     return {
       path: chemistSpritePath(anim, facing, frame),

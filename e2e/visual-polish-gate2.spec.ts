@@ -13,7 +13,20 @@ type DebugState = {
   classId: string | null;
   form: string | null;
   selectorBanner: string[] | null;
-  player: { x: number; y: number; screenX: number; screenY: number } | null;
+  player: {
+    x: number;
+    y: number;
+    hp: number;
+    maxHp: number;
+    cryo: number;
+    fire: number;
+    alive: boolean;
+    screenX: number;
+    screenY: number;
+  } | null;
+  deaths: number;
+  inventory: Array<{ id: string }>;
+  equipped: { weapon: string | null; armor: string | null; exotic: string | null };
   portal: { x: number; y: number } | null;
   hazards: Array<{ id: string; x: number; y: number; radius: number; active: boolean }>;
   errors: string[];
@@ -92,9 +105,15 @@ async function canvasOffPalette(page: Page) {
     const data = ctx.getImageData(0, 0, 320, 180).data;
     let opaque = 0;
     let off = 0;
+    let semi = 0;
     const samples: string[] = [];
     for (let i = 0; i < data.length; i += 4) {
-      if ((data[i + 3] ?? 0) === 0) continue;
+      const alpha = data[i + 3] ?? 0;
+      if (alpha === 0) continue;
+      if (alpha < 255) {
+        semi += 1;
+        if (samples.length < 6) samples.push(`a${alpha}`);
+      }
       opaque += 1;
       const hex = [data[i], data[i + 1], data[i + 2]]
         .map((value) => (value ?? 0).toString(16).padStart(2, "0"))
@@ -105,7 +124,7 @@ async function canvasOffPalette(page: Page) {
         if (samples.length < 6) samples.push(`#${hex}`);
       }
     }
-    return { opaque, off, samples, width: canvas.width, height: canvas.height };
+    return { opaque, off, semi, samples, width: canvas.width, height: canvas.height };
   }, PALETTE);
 }
 
@@ -131,6 +150,7 @@ test("AC-3 sampled canvas frames stay inside the locked 39-color palette", async
   expect(selector.height).toBe(180);
   expect(selector.opaque).toBeGreaterThan(1000);
   expect(selector.off, selector.samples.join(",")).toBe(0);
+  expect(selector.semi, selector.samples.join(",")).toBe(0);
   const banner = ((await state(page)).selectorBanner ?? []).join(" ");
   expect(banner).toContain("Dr. Iona Voss");
   await page.screenshot({ path: `${ARTIFACTS}/gate2_selector_palette.png` });
@@ -143,6 +163,7 @@ test("AC-3 sampled canvas frames stay inside the locked 39-color palette", async
   await expect.poll(async () => (await state(page)).hazards.find((hazard) => hazard.id === "spore-mist")?.active).toBe(true);
   const basin = await canvasOffPalette(page);
   expect(basin.off, basin.samples.join(",")).toBe(0);
+  expect(basin.semi, basin.samples.join(",")).toBe(0);
   await page.screenshot({ path: `${ARTIFACTS}/gate2_salvage_basin_chemist.png` });
 
   await page.evaluate(() => {
@@ -154,6 +175,7 @@ test("AC-3 sampled canvas frames stay inside the locked 39-color palette", async
   await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
   const dungeon = await canvasOffPalette(page);
   expect(dungeon.off, dungeon.samples.join(",")).toBe(0);
+  expect(dungeon.semi, dungeon.samples.join(",")).toBe(0);
   await page.screenshot({ path: `${ARTIFACTS}/gate2_pumphouse_vex.png` });
 
   expect(errors, errors.join("\n")).toEqual([]);
@@ -302,4 +324,128 @@ test("AC-6 extruded tilesets render without changing collision or hazard geometr
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+async function killChemistWithSporeMist(page: Page) {
+  const start = Date.now();
+  while (Date.now() - start < 40_000) {
+    const snap = await state(page);
+    if (snap.player && !snap.player.alive) return;
+    await page.evaluate(() => {
+      const api = (window as unknown as {
+        __REVOLVER__: { getState: () => DebugState; teleport: (x: number, y: number) => void };
+      }).__REVOLVER__;
+      const mist = api.getState().hazards.find((hazard) => hazard.id === "spore-mist");
+      if (!mist) throw new Error("spore mist missing");
+      api.teleport(mist.x, mist.y);
+    });
+    await page.waitForTimeout(80);
+  }
+  throw new Error("timed out waiting for Chemist lethal spore-mist damage");
+}
+
+test("AC-4 Chemist death frames render before Clinic 9 respawn", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = attachErrorGuards(page);
+  await skipIntro(page);
+  await page.getByTestId("select-chemist").click();
+  await expect.poll(async () => (await state(page)).scene).toBe("basin");
+
+  await page.evaluate(() => {
+    (window as unknown as { __REVOLVER__: { sampleTenDrops: () => unknown } }).__REVOLVER__.sampleTenDrops();
+  });
+  const lootBefore = (await state(page)).inventory.map((item) => item.id);
+  expect(lootBefore.length).toBeGreaterThan(0);
+  await page.keyboard.press("KeyI");
+
+  await page.keyboard.down("KeyD");
+  await expect.poll(async () => (await state(page)).visual.playerSprite?.facing).toBe("e");
+
+  const deathsBefore = (await state(page)).deaths;
+  await killChemistWithSporeMist(page);
+  await page.keyboard.up("KeyD");
+  const deathFrames = new Set<number>();
+  const deathPaths = new Set<string>();
+  const deathStart = Date.now();
+  while (Date.now() - deathStart < 2500) {
+    const snap = await state(page);
+    if (snap.player?.alive) break;
+    if (snap.visual.playerSprite?.anim === "death") {
+      deathFrames.add(snap.visual.playerSprite.frame);
+      deathPaths.add(snap.visual.playerSprite.path);
+    }
+    await page.waitForTimeout(40);
+  }
+  expect([...deathFrames].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect([...deathPaths].every((path) => path.includes("chemist_death_e_"))).toBe(true);
+
+  await expect.poll(async () => (await state(page)).player?.alive, { timeout: 5_000 }).toBe(true);
+  const respawned = await state(page);
+  expect(respawned.deaths).toBe(deathsBefore + 1);
+  expect(respawned.scene).toBe("basin");
+  expect(respawned.player!.hp).toBe(respawned.player!.maxHp);
+  expect(respawned.player!.cryo).toBe(100);
+  expect(respawned.player!.fire).toBe(100);
+  expect(respawned.inventory.map((item) => item.id)).toEqual(lootBefore);
+
+  await page.keyboard.down("KeyA");
+  await expect.poll(async () => (await state(page)).visual.playerSprite?.facing).toBe("w");
+  await killChemistWithSporeMist(page);
+  await page.keyboard.up("KeyA");
+  const westPaths = new Set<string>();
+  const westStart = Date.now();
+  while (Date.now() - westStart < 2500) {
+    const snap = await state(page);
+    if (snap.player?.alive) break;
+    if (snap.visual.playerSprite) westPaths.add(snap.visual.playerSprite.path);
+    await page.waitForTimeout(40);
+  }
+  expect([...westPaths].some((path) => path.includes("chemist_idle_w_01"))).toBe(true);
+  expect([...westPaths].some((path) => path.includes("chemist_death_w_"))).toBe(false);
+  await expect.poll(async () => (await state(page)).player?.alive, { timeout: 5_000 }).toBe(true);
+  expect((await state(page)).player!.hp).toBe((await state(page)).player!.maxHp);
+  expect((await state(page)).inventory.map((item) => item.id)).toEqual(lootBefore);
+
+  expect(errors, errors.join("\n")).toEqual([]);
+  expect((await state(page)).errors).toEqual([]);
+});
+
+test("AC-4 held Chemist jets keep cast frames below full resource", async ({ page }) => {
+  const errors = attachErrorGuards(page);
+  await skipIntro(page);
+  await page.getByTestId("select-chemist").click();
+  await expect.poll(async () => (await state(page)).scene).toBe("basin");
+
+  await page.keyboard.down("Digit1");
+  await expect.poll(async () => (await state(page)).player!.cryo).toBeLessThan(100);
+  const cryoFrames = new Set<number>();
+  const cryoStart = Date.now();
+  while (Date.now() - cryoStart < 500) {
+    const snap = await state(page);
+    expect(snap.player!.cryo).toBeLessThan(100);
+    expect(snap.visual.playerSprite?.anim).toBe("cast_cryo");
+    expect(snap.visual.playerSprite?.path).toContain("chemist_cast_cryo_");
+    cryoFrames.add(snap.visual.playerSprite!.frame);
+    await page.waitForTimeout(30);
+  }
+  expect(cryoFrames.size).toBeGreaterThan(1);
+  await page.keyboard.up("Digit1");
+
+  await page.keyboard.down("Digit2");
+  await expect.poll(async () => (await state(page)).player!.fire).toBeLessThan(100);
+  const fireFrames = new Set<number>();
+  const fireStart = Date.now();
+  while (Date.now() - fireStart < 500) {
+    const snap = await state(page);
+    expect(snap.player!.fire).toBeLessThan(100);
+    expect(snap.visual.playerSprite?.anim).toBe("cast_thermite");
+    expect(snap.visual.playerSprite?.path).toContain("chemist_cast_thermite_");
+    fireFrames.add(snap.visual.playerSprite!.frame);
+    await page.waitForTimeout(30);
+  }
+  expect(fireFrames.size).toBeGreaterThan(1);
+  await page.keyboard.up("Digit2");
+
+  expect(errors, errors.join("\n")).toEqual([]);
+  expect((await state(page)).errors).toEqual([]);
 });

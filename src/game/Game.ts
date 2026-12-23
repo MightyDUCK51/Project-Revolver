@@ -124,9 +124,8 @@ export class Game {
   };
   private bossFacing: Facing = "s";
   private lastHp = 0;
-  private lastCryo = 100;
-  private lastFire = 100;
   private lastBossHp = 0;
+  private chemistDeathPending = false;
   private playerPose: SpritePose | null = null;
   private bossPose: SpritePose | null = null;
   private visibleTiles: DrawnTile[] = [];
@@ -282,8 +281,7 @@ export class Game {
     this.deaths = 0;
     this.lastDeathCause = null;
     this.lastHp = this.player.hp;
-    this.lastCryo = this.player.cryo;
-    this.lastFire = this.player.fire;
+    this.chemistDeathPending = false;
     this.playerClock = {
       facing: "s",
       moving: false,
@@ -309,7 +307,7 @@ export class Game {
     this.tickComms(dt);
 
     if (!player.alive) {
-      this.respawn();
+      this.handleDeath(dt);
       return;
     }
 
@@ -370,7 +368,7 @@ export class Game {
 
     tickHazards(this.hazards, player, dt, this.scene === "basin" || this.scene === "dungeon" ? this.scene : null);
     if (!player.alive) {
-      this.respawn();
+      this.handleDeath(0);
       return;
     }
     this.collectLoot();
@@ -588,9 +586,31 @@ export class Game {
     return "combat";
   }
 
+  private handleDeath(dt: number): void {
+    const player = this.player;
+    if (!player) return;
+    if (player.classId !== "chemist") {
+      this.respawn();
+      return;
+    }
+    if (!this.chemistDeathPending) {
+      this.chemistDeathPending = true;
+      this.lastDeathCause = this.deathCause();
+      this.playerClock.deathTimer = 0;
+      this.playerClock.cast = null;
+      this.playerClock.moving = false;
+      this.playerClock.attackTimer = 0;
+    }
+    this.playerClock.deathTimer += dt;
+    this.playerClock.cast = null;
+    this.playerClock.moving = false;
+    if (this.playerClock.deathTimer >= 1.8) this.respawn();
+  }
+
   private respawn(): void {
     if (!this.player) return;
-    this.lastDeathCause = this.deathCause();
+    if (!this.chemistDeathPending) this.lastDeathCause = this.deathCause();
+    this.chemistDeathPending = false;
     this.deaths += 1;
 
     this.map = SALVAGE_BASIN;
@@ -654,17 +674,23 @@ export class Game {
     if (player.hp < this.lastHp - 0.01) this.playerClock.hitTimer = 0.3;
     this.lastHp = player.hp;
     if (player.classId === "chemist") {
-      if (player.cryo < this.lastCryo - 0.2) {
+      const cryoJet = (this.input.slotHeld(1) || this.input.mouseDown) && player.cryo > 0;
+      const fireJet = this.input.slotHeld(2) && player.fire > 0;
+      if (cryoJet) {
+        this.playerClock.cast = "cryo";
+        this.playerClock.attackTimer = 0.12;
+      } else if (fireJet) {
+        this.playerClock.cast = "thermite";
+        this.playerClock.attackTimer = 0.12;
+      } else if (this.input.slotHeld(3) && player.cryo >= 24) {
         this.playerClock.cast = "cryo";
         this.playerClock.attackTimer = 0.5;
-      } else if (player.fire < this.lastFire - 0.2) {
+      } else if (this.input.slotHeld(4) && player.fire >= 24) {
         this.playerClock.cast = "thermite";
         this.playerClock.attackTimer = 0.5;
       } else if (this.playerClock.attackTimer <= 0) {
         this.playerClock.cast = null;
       }
-      this.lastCryo = player.cryo;
-      this.lastFire = player.fire;
     } else if (
       this.input.slotHeld(1) ||
       this.input.slotHeld(2) ||
