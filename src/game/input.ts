@@ -1,3 +1,5 @@
+import { pointerToCanvas } from "./display";
+
 export class Input {
   readonly keys = new Set<string>();
   mouseX = 160;
@@ -73,10 +75,9 @@ export class Input {
 
   private onMouseMove = (event: MouseEvent): void => {
     const rect = this.canvas.getBoundingClientRect();
-    const scaleX = this.canvas.width / rect.width;
-    const scaleY = this.canvas.height / rect.height;
-    this.mouseX = (event.clientX - rect.left) * scaleX;
-    this.mouseY = (event.clientY - rect.top) * scaleY;
+    const point = pointerToCanvas(event.clientX, event.clientY, rect, this.canvas.width, this.canvas.height);
+    this.mouseX = point.x;
+    this.mouseY = point.y;
   };
 
   private onMouseDown = (event: MouseEvent): void => {

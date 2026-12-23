@@ -9,8 +9,8 @@ function versionPlugin(): Plugin {
     mkdirSync(dir, { recursive: true });
     const payload = {
       name: "Chamber-6",
-      cut: "2026-12-22",
-      gate: 3,
+      cut: "2026-12-23",
+      gate: 1,
       sha,
       builtAt: new Date().toISOString(),
     };
@@ -29,10 +29,15 @@ function versionPlugin(): Plugin {
       write("public");
     },
     transformIndexHtml(html) {
-      return html.replace(
-        /<meta name="revolver-sha" content="[^"]*"\s*\/?>/,
-        `<meta name="revolver-sha" content="${sha}" />`,
-      );
+      return html
+        .replace(
+          /<meta name="revolver-sha" content="[^"]*"\s*\/?>/,
+          `<meta name="revolver-sha" content="${sha}" />`,
+        )
+        .replace(
+          /<meta name="revolver-cut" content="[^"]*"\s*\/?>/,
+          `<meta name="revolver-cut" content="2026-12-23" />`,
+        );
     },
     closeBundle() {
       write("dist");

@@ -278,6 +278,9 @@ export interface DebugState {
   comms: string | null;
   introTitle: string;
   introCaption: string;
+  selectorBanner: string[] | null;
+  pointer: { x: number; y: number };
+  pixelScale: number;
   seed: string;
   hazards: Array<{
     id: HazardId;

@@ -26,6 +26,7 @@ type DebugState = {
   patrolKills: number;
   sha: string;
   errors: string[];
+  selectorBanner: string[] | null;
 };
 
 async function state(page: Page): Promise<DebugState> {
@@ -138,10 +139,18 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
   await expect(page.getByTestId("operating-table")).toBeVisible({ timeout: 90_000 });
   const selectorSeconds = (Date.now() - bootAt) / 1000;
   expect(selectorSeconds).toBeLessThanOrEqual(90);
-  await expect(page.getByTestId("clinic-banner")).toContainText("Clinic 9");
-  await expect(page.getByTestId("clinic-banner")).toContainText("GRAFT COMPATIBILITY TERMINAL");
+  await expect(page.getByTestId("clinic-banner")).toHaveCount(0);
+  await expect(page.locator(".clinic-banner")).toHaveCount(0);
+  await expect(page.getByTestId("operating-table")).not.toContainText("Clinic 9");
+  await expect
+    .poll(async () => ((await state(page)).selectorBanner ?? []).join(" "))
+    .toMatch(/Clinic 9/i);
+  await expect
+    .poll(async () => ((await state(page)).selectorBanner ?? []).join(" "))
+    .toContain("Dr. Iona Voss");
   await page.screenshot({ path: `${ARTIFACTS}/ac1_operating_table.png` });
   await page.screenshot({ path: `${ARTIFACTS}/clinic9_operating_table.png` });
+  await page.screenshot({ path: `${ARTIFACTS}/gate1_clinic9_single_banner.png` });
 
   await page.getByTestId("select-chassis-shifter").click();
   await expect.poll(async () => (await state(page)).scene).toBe("basin");

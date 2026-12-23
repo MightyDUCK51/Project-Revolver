@@ -8,6 +8,7 @@ type DebugState = {
   introTitle: string;
   introCaption: string;
   comms: string | null;
+  selectorBanner: string[] | null;
   player: { x: number; y: number } | null;
   enemies: Array<{ id: number; x: number; y: number; alive: boolean; screenX: number; screenY: number }>;
   errors: string[];
@@ -132,7 +133,12 @@ test("Chamber-6 title and revised story lines", async ({ page }) => {
   await page.screenshot({ path: `${ARTIFACTS}/story_voss_intro.png` });
 
   await skipIntro(page);
-  await expect(page.getByTestId("clinic-banner")).toContainText("Dr. Iona Voss");
+  await expect(page.getByTestId("clinic-banner")).toHaveCount(0);
+  await expect(page.locator(".clinic-banner")).toHaveCount(0);
+  await expect(page.getByTestId("operating-table")).not.toContainText("Clinic 9");
+  await expect
+    .poll(async () => ((await state(page)).selectorBanner ?? []).join(" "))
+    .toContain("Dr. Iona Voss");
   await page.screenshot({ path: `${ARTIFACTS}/story_voss_selector.png` });
   await page.getByTestId("select-chassis-shifter").click();
   await expect.poll(async () => (await state(page)).scene).toBe("basin");
