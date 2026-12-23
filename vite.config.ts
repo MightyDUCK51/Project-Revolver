@@ -8,7 +8,7 @@ function versionPlugin(): Plugin {
   const write = (dir: string) => {
     mkdirSync(dir, { recursive: true });
     const payload = {
-      name: "Project Revolver",
+      name: "Chamber-6",
       cut: "2026-12-22",
       gate: 2,
       sha,

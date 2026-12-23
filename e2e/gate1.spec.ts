@@ -202,8 +202,10 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
 
   const version = await page.request.get("/version.json");
   expect(version.ok()).toBeTruthy();
-  const payload = (await version.json()) as { sha: string };
+  const payload = (await version.json()) as { sha: string; name: string };
+  expect(payload.name).toBe("Chamber-6");
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
+  await expect(page).toHaveTitle("Chamber-6");
   expect(payload.sha).not.toBe("unknown");
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
   expect(metaSha).toBe(payload.sha);

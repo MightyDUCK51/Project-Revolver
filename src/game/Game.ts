@@ -27,7 +27,7 @@ import { beatAt, INTRO_BEATS, introDuration } from "./intro";
 import { addToInventory, createLoadout, equipItem, tickToast, unequipSlot } from "./loadout";
 import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
-import { BASIN_COMMS, BOSS_BARKS } from "./narrative";
+import { BASIN_COMMS, BOSS_BARKS, MAREN_AFTER_PATROL, PATROL_OVERHEARD } from "./narrative";
 import { angleTo, dist } from "./math";
 import { VIEW_H, VIEW_W } from "./palette";
 import {
@@ -94,6 +94,8 @@ export class Game {
   private bossBarkStart = false;
   private bossBarkHalf = false;
   private bossBarkDeath = false;
+  private patrolHeard = false;
+  private marenAfterPatrol = false;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -220,6 +222,8 @@ export class Game {
     this.lootDrops = [];
     this.bossKills = 0;
     this.scene = "basin";
+    this.patrolHeard = false;
+    this.marenAfterPatrol = false;
     this.showComms(`${BASIN_COMMS.speaker}: ${BASIN_COMMS.line}`, 6);
     this.refreshStats();
     this.camera = followCamera(this.player, this.map);
@@ -282,6 +286,7 @@ export class Game {
 
     updateProjectiles(world, dt, (x, y, r) => hitsAnyWall(x, y, r, map.walls));
     updateEnemies(world, dt, (enemy, dx, dy) => this.moveEnemy(enemy, dx, dy, map));
+    this.updateBasinStory();
     if (this.boss && world.boss) {
       updateBoss(this.boss, player, dt, world.bursts, (dx, dy) => this.moveBoss(dx, dy, map));
       this.updateBossBarks();
@@ -403,6 +408,24 @@ export class Game {
     if (this.commsTimer <= 0) return;
     this.commsTimer = Math.max(0, this.commsTimer - dt);
     if (this.commsTimer === 0) this.comms = null;
+  }
+
+  private updateBasinStory(): void {
+    if (this.scene !== "basin" || !this.player) return;
+    const living = this.basinEnemies.filter((enemy) => enemy.alive);
+    if (!this.patrolHeard && living.length > 0) {
+      const near = living.some(
+        (enemy) => enemy.aggro || dist(this.player!.x, this.player!.y, enemy.x, enemy.y) < 96,
+      );
+      if (near) {
+        this.showComms(PATROL_OVERHEARD, 8);
+        this.patrolHeard = true;
+      }
+    }
+    if (!this.marenAfterPatrol && this.basinEnemies.length > 0 && living.length === 0) {
+      this.showComms(MAREN_AFTER_PATROL, 9);
+      this.marenAfterPatrol = true;
+    }
   }
 
   private updateBossBarks(): void {
@@ -655,6 +678,9 @@ export class Game {
       patrolKills: player?.kills ?? 0,
       sha: this.sha,
       errors: [...this.errors],
+      comms: this.comms,
+      introTitle: beatAt(this.introElapsed).beat.title,
+      introCaption: beatAt(this.introElapsed).beat.caption,
       seed: this.seed,
       hazards: HAZARD_ZONES.map((hazard) => {
         const status = this.hazards.statuses.find((entry) => entry.id === hazard.id);

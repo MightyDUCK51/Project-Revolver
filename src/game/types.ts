@@ -273,6 +273,9 @@ export interface DebugState {
   patrolKills: number;
   sha: string;
   errors: string[];
+  comms: string | null;
+  introTitle: string;
+  introCaption: string;
   seed: string;
   hazards: Array<{
     id: HazardId;

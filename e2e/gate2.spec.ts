@@ -257,7 +257,11 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await expect(page.getByTestId("boss-bar")).toBeVisible();
   await expect(page.getByTestId("zone-label")).toHaveText("Pump-House 04");
   await expect(page.getByTestId("boss-name")).toHaveText("Foreman Vex, the Valve-Keep");
+  await expect(page.getByTestId("comms-line")).toContainText(
+    "Unscheduled trespass in Pump-House 04. Chamber-6 graft? That's scrap walking. Clock in—you're late for processing.",
+  );
   await page.screenshot({ path: `${ARTIFACTS}/foreman_vex_pump_house_04.png` });
+  await page.screenshot({ path: `${ARTIFACTS}/story_vex_intro.png` });
   expect((await state(page)).boss!.hp).toBe((await state(page)).boss!.maxHp);
 
   const telegraphStart = Date.now();
@@ -327,8 +331,9 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await page.screenshot({ path: `${ARTIFACTS}/ac6_loadout_exotic_combat.png` });
 
   const version = await page.request.get("/version.json");
-  const payload = (await version.json()) as { sha: string; gate: number };
+  const payload = (await version.json()) as { sha: string; gate: number; name: string };
   expect(payload.gate).toBe(2);
+  expect(payload.name).toBe("Chamber-6");
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 
   expect(errors, errors.join("\n")).toEqual([]);

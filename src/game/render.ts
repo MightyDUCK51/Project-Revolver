@@ -328,8 +328,33 @@ export function drawIntro(ctx: CanvasRenderingContext2D, elapsed: number): void 
   ctx.font = "10px monospace";
   ctx.textAlign = "center";
   ctx.fillText(beat.title, VIEW_W / 2, 22);
-  ctx.font = "7px monospace";
-  ctx.fillText(beat.caption, VIEW_W / 2, 168);
+  ctx.font = "6px monospace";
+  wrapCaption(ctx, beat.caption, VIEW_W / 2, 156, 300);
+}
+
+function wrapCaption(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+): void {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  lines.slice(0, 3).forEach((line, index) => {
+    ctx.fillText(line, x, y + index * 8);
+  });
 }
 
 export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {

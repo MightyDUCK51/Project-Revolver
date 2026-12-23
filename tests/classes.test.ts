@@ -38,6 +38,13 @@ describe("gate 1 content", () => {
     expect(introDuration()).toBeLessThan(30);
   });
 
+  it("uses the locked Enforcer scrap-sweep line in the intro", async () => {
+    const { INTRO_BEATS } = await import("../src/game/intro");
+    expect(INTRO_BEATS.some((beat) => beat.caption === "Blood-readout's flat. Tag 'em Chamber-6. Leave 'em for the scrap sweep.")).toBe(
+      true,
+    );
+  });
+
   it("places a patrol squad and dungeon portal in Salvage Basin", () => {
     expect(SALVAGE_BASIN.enemySpawns[0]?.length).toBeGreaterThanOrEqual(3);
     expect(SALVAGE_BASIN.portal).not.toBeNull();

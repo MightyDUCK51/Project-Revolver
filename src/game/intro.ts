@@ -9,7 +9,7 @@ export const INTRO_BEATS: IntroBeat[] = [
   {
     id: "hydro",
     duration: 4.2,
-    title: "REVOLVER HYDRO-LOGISTICS",
+    title: "CHAMBER-6",
     caption: 'Basin Sector 4: "Revolver Hydro-Grid reports 99.8% purity."',
   },
   {
@@ -26,9 +26,9 @@ export const INTRO_BEATS: IntroBeat[] = [
   },
   {
     id: "chamber",
-    duration: 3.6,
-    title: "CHAMBER-6 // VIABLE",
-    caption: "The Enforcer tags the body CHAMBER-6 // VIABLE.",
+    duration: 4.4,
+    title: "SCRAP SWEEP",
+    caption: "Blood-readout's flat. Tag 'em Chamber-6. Leave 'em for the scrap sweep.",
   },
   {
     id: "clinic",
