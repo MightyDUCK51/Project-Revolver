@@ -196,10 +196,15 @@ test("FX-03 Salvage Basin hazards apply, show HUD, and cleanse", async ({ page }
   for (let i = 0; i < ids.length; i += 1) {
     const hazard = (await state(page)).hazards.find((entry) => entry.id === ids[i]);
     expect(hazard?.name).toBe(names[i]);
-    await walkToward(page, hazard!.x, hazard!.y);
+    const snap = await state(page);
+    await walkToward(page, snap.player!.x, hazard!.y, 12_000);
+    await walkToward(page, hazard!.x, hazard!.y, 16_000);
     await expect.poll(async () => (await state(page)).hazards.find((entry) => entry.id === ids[i])?.active).toBe(true);
     await expect(page.getByTestId(`hazard-${ids[i]}`)).toBeVisible();
     await expect(page.getByTestId(`hazard-${ids[i]}`)).toContainText(names[i]!);
+    await page.evaluate(() => {
+      (window as unknown as { __REVOLVER__: { clearHazards: () => void } }).__REVOLVER__.clearHazards();
+    });
   }
 
   await page.evaluate(() => {
