@@ -85,14 +85,19 @@ function fromCommittedFile(root) {
 async function fromGitHub() {
   if (process.env.REVOLVER_SKIP_GITHUB_SHA === "1") return null;
   const repo = process.env.GITHUB_REPOSITORY || "MightyDUCK51/Project-Revolver";
+  const stamp = Date.now();
   const urls = [
-    `https://api.github.com/repos/${repo}/pulls/1`,
-    `https://api.github.com/repos/${repo}/commits/cursor/gate1-playable-loop-3967`,
+    `https://api.github.com/repos/${repo}/pulls/1?sha=${stamp}`,
+    `https://api.github.com/repos/${repo}/commits/cursor/gate1-playable-loop-3967?sha=${stamp}`,
   ];
   for (const url of urls) {
     try {
       const response = await fetch(url, {
-        headers: { Accept: "application/vnd.github+json", "User-Agent": "project-revolver-build" },
+        headers: {
+          Accept: "application/vnd.github+json",
+          "User-Agent": "project-revolver-build",
+          "Cache-Control": "no-cache",
+        },
       });
       if (!response.ok) continue;
       const data = await response.json();
