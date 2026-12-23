@@ -242,4 +242,8 @@ body {
 
 #zone-label {
   color: var(--bone);
+  background: rgba(20, 18, 26, 0.78);
+  border: 2px solid var(--outline);
+  padding: 6px 10px;
+  white-space: nowrap;
 }

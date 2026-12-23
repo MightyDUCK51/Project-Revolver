@@ -193,12 +193,18 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
   await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
   expect((await state(page)).dungeonEntered).toBe(true);
   await expect(page.getByTestId("zone-label")).toHaveText("Salvage Vault");
+  await expect(page.getByTestId("zone-label")).toHaveCount(1);
   await page.screenshot({ path: `${ARTIFACTS}/ac3_chassis_dungeon_entry.png` });
+  await page.screenshot({ path: `${ARTIFACTS}/gate1_salvage_vault_hud_sha.png` });
 
   const version = await page.request.get("/version.json");
   expect(version.ok()).toBeTruthy();
   const payload = (await version.json()) as { sha: string };
-  expect(payload.sha.length).toBeGreaterThan(6);
+  expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
+  expect(payload.sha).not.toBe("unknown");
+  const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
+  expect(metaSha).toBe(payload.sha);
+  await expect(page.getByTestId("sha-label")).toHaveText(`SHA ${payload.sha.slice(0, 12)}`);
 
   expect(errors, errors.join("\n")).toEqual([]);
   expect((await state(page)).errors).toEqual([]);

@@ -1,7 +1,7 @@
 import { PALETTE, VIEW_H, VIEW_W } from "./palette";
 import { tileAt, worldSize } from "./maps";
 import { beatAt } from "./intro";
-import type { BurstFx, EnemyState, PlayerState, Projectile, SceneId, ZoneMap } from "./types";
+import type { BurstFx, EnemyState, PlayerState, Projectile, ZoneMap } from "./types";
 
 export interface Camera {
   x: number;
@@ -239,10 +239,3 @@ export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillText("Choose a chassis. The basin is waiting.", VIEW_W / 2, 40);
 }
 
-export function drawSceneLabel(ctx: CanvasRenderingContext2D, scene: SceneId, zoneName: string | null): void {
-  if (scene !== "basin" && scene !== "dungeon") return;
-  ctx.fillStyle = PALETTE.hud;
-  ctx.font = "6px monospace";
-  ctx.textAlign = "left";
-  ctx.fillText(zoneName ?? "", 4, 8);
-}

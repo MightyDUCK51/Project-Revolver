@@ -1,29 +1,17 @@
-import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
-
-function resolveSha(): string {
-  const fromEnv =
-    process.env.REVOLVER_GIT_SHA ||
-    process.env.GITHUB_SHA ||
-    process.env.COMMIT_SHA ||
-    process.env.VERCEL_GIT_COMMIT_SHA;
-  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
-  try {
-    return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
-  } catch {
-    return "unknown";
-  }
-}
+import { requireSha } from "./scripts/resolve-sha.mjs";
 
 function versionPlugin(): Plugin {
+  let sha = "dev";
+
   const write = (dir: string) => {
     mkdirSync(dir, { recursive: true });
     const payload = {
       name: "Project Revolver",
       cut: "2026-12-22",
       gate: 1,
-      sha: resolveSha(),
+      sha,
       builtAt: new Date().toISOString(),
     };
     writeFileSync(`${dir}/version.json`, `${JSON.stringify(payload, null, 2)}\n`);
@@ -31,11 +19,20 @@ function versionPlugin(): Plugin {
 
   return {
     name: "revolver-version",
-    buildStart() {
+    async buildStart() {
+      sha = await requireSha(process.cwd());
+      write("public");
+      writeFileSync("src/generated-sha.ts", `export const BUILD_SHA = ${JSON.stringify(sha)};\n`);
+    },
+    async configureServer() {
+      sha = await requireSha(process.cwd());
       write("public");
     },
-    configureServer() {
-      write("public");
+    transformIndexHtml(html) {
+      return html.replace(
+        /<meta name="revolver-sha" content="[^"]*"\s*\/?>/,
+        `<meta name="revolver-sha" content="${sha}" />`,
+      );
     },
     closeBundle() {
       write("dist");

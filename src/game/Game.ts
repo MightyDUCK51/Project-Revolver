@@ -23,7 +23,6 @@ import {
   drawPlayer,
   drawProjectiles,
   drawReticle,
-  drawSceneLabel,
   drawSelectorBackdrop,
   drawZone,
   followCamera,
@@ -61,6 +60,9 @@ export class Game {
     this.ctx.imageSmoothingEnabled = false;
     this.input = new Input(canvas);
     this.hud = new Hud();
+    const metaSha = document.querySelector('meta[name="revolver-sha"]')?.getAttribute("content");
+    if (metaSha && metaSha !== "dev" && metaSha !== "unknown") this.sha = metaSha;
+    this.hud.setSha(this.sha);
     this.bindUi();
     this.installErrorHooks();
     this.exposeDebug();
@@ -95,7 +97,7 @@ export class Game {
       const response = await fetch("./version.json", { cache: "no-store" });
       if (response.ok) {
         const data = (await response.json()) as { sha?: string };
-        if (data.sha) this.sha = data.sha;
+        if (data.sha && data.sha !== "unknown" && data.sha !== "dev") this.sha = data.sha;
       }
     } catch {
       // Keep the compiled SHA if version.json is unavailable.
@@ -338,7 +340,6 @@ export class Game {
     drawEnemies(ctx, this.world.enemies, this.camera);
     drawProjectiles(ctx, this.world.projectiles, this.camera);
     drawPlayer(ctx, this.player, this.camera);
-    drawSceneLabel(ctx, this.scene, this.map.name);
     const mouse = this.input.canvasPoint();
     drawReticle(ctx, mouse.x, mouse.y);
   }
