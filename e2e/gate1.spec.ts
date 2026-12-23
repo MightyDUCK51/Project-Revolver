@@ -138,7 +138,10 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
   await expect(page.getByTestId("operating-table")).toBeVisible({ timeout: 90_000 });
   const selectorSeconds = (Date.now() - bootAt) / 1000;
   expect(selectorSeconds).toBeLessThanOrEqual(90);
+  await expect(page.getByTestId("clinic-banner")).toContainText("Clinic 9");
+  await expect(page.getByTestId("clinic-banner")).toContainText("GRAFT COMPATIBILITY TERMINAL");
   await page.screenshot({ path: `${ARTIFACTS}/ac1_operating_table.png` });
+  await page.screenshot({ path: `${ARTIFACTS}/clinic9_operating_table.png` });
 
   await page.getByTestId("select-chassis-shifter").click();
   await expect.poll(async () => (await state(page)).scene).toBe("basin");
@@ -192,15 +195,17 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
   await walkToward(page, portal!.x, portal!.y, 16_000);
   await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
   expect((await state(page)).dungeonEntered).toBe(true);
-  await expect(page.getByTestId("zone-label")).toHaveText("Salvage Vault");
+  await expect(page.getByTestId("zone-label")).toHaveText("Pump-House 04");
   await expect(page.getByTestId("zone-label")).toHaveCount(1);
   await page.screenshot({ path: `${ARTIFACTS}/ac3_chassis_dungeon_entry.png` });
   await page.screenshot({ path: `${ARTIFACTS}/gate1_salvage_vault_hud_sha.png` });
 
   const version = await page.request.get("/version.json");
   expect(version.ok()).toBeTruthy();
-  const payload = (await version.json()) as { sha: string };
+  const payload = (await version.json()) as { sha: string; name: string };
+  expect(payload.name).toBe("Chamber-6");
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
+  await expect(page).toHaveTitle("Chamber-6");
   expect(payload.sha).not.toBe("unknown");
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
   expect(metaSha).toBe(payload.sha);

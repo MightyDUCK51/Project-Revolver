@@ -4,6 +4,7 @@ export class Input {
   mouseY = 90;
   mouseDown = false;
   mouseClicked = false;
+  loadoutLatch = false;
   private canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -45,13 +46,23 @@ export class Input {
     return this.keys.has("Space") || this.keys.has("Enter") || this.keys.has("Escape");
   }
 
+  consumeLoadoutToggle(): boolean {
+    const pressed = this.keys.has("KeyI") || this.keys.has("Tab");
+    if (pressed && !this.loadoutLatch) {
+      this.loadoutLatch = true;
+      return true;
+    }
+    if (!pressed) this.loadoutLatch = false;
+    return false;
+  }
+
   canvasPoint(): { x: number; y: number } {
     return { x: this.mouseX, y: this.mouseY };
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
     this.keys.add(event.code);
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
+    if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
       event.preventDefault();
     }
   };

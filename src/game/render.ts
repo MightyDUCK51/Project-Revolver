@@ -1,7 +1,8 @@
 import { PALETTE, VIEW_H, VIEW_W } from "./palette";
 import { tileAt, worldSize } from "./maps";
 import { beatAt } from "./intro";
-import type { BurstFx, EnemyState, PlayerState, Projectile, ZoneMap } from "./types";
+import { DECON_PAD, HAZARD_ZONES } from "./hazards";
+import type { BossState, BurstFx, EnemyState, LootDrop, PlayerState, Projectile, ZoneMap } from "./types";
 
 export interface Camera {
   x: number;
@@ -68,12 +69,66 @@ export function drawZone(
     }
   }
 
+  if (map.id === "basin") {
+    drawDecon(ctx, camera, time);
+    for (const hazard of HAZARD_ZONES) {
+      drawHazardZone(ctx, hazard.x - camera.x, hazard.y - camera.y, hazard.radius, hazard.color, hazard.name, time);
+    }
+  }
+
   if (map.portal) {
-    drawPortal(ctx, map.portal.x - camera.x, map.portal.y - camera.y, time, "VAULT");
+    drawPortal(ctx, map.portal.x - camera.x, map.portal.y - camera.y, time, "PUMP");
   }
   if (map.exit) {
     drawPortal(ctx, map.exit.x - camera.x, map.exit.y - camera.y, time, "BASIN");
   }
+}
+
+function drawHazardZone(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+  name: string,
+  time: number,
+): void {
+  const pulse = radius + Math.sin(time * 3) * 1.4;
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, pulse, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = PALETTE.hud;
+  ctx.font = "6px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(name, x, y - radius - 4);
+}
+
+function drawDecon(ctx: CanvasRenderingContext2D, camera: Camera, time: number): void {
+  const x = DECON_PAD.x - camera.x;
+  const y = DECON_PAD.y - camera.y;
+  const pulse = DECON_PAD.radius + Math.sin(time * 4) * 1.2;
+  ctx.strokeStyle = "#8FBF6A";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(143,191,106,0.22)";
+  ctx.beginPath();
+  ctx.arc(x, y, pulse - 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = PALETTE.hud;
+  ctx.font = "6px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("DECON", x, y - DECON_PAD.radius - 4);
 }
 
 function drawPortal(ctx: CanvasRenderingContext2D, x: number, y: number, time: number, label: string): void {
@@ -167,6 +222,57 @@ export function drawBursts(ctx: CanvasRenderingContext2D, bursts: BurstFx[], cam
   }
 }
 
+export function drawBoss(ctx: CanvasRenderingContext2D, boss: BossState, camera: Camera): void {
+  const x = Math.round(boss.x - camera.x);
+  const y = Math.round(boss.y - camera.y);
+  if (boss.telegraph) {
+    const t = 1 - boss.telegraph.remaining / boss.telegraph.duration;
+    ctx.globalAlpha = 0.35 + t * 0.4;
+    if (boss.telegraph.kind === "slam") {
+      ctx.fillStyle = "#D64545";
+      ctx.beginPath();
+      ctx.arc(boss.telegraph.x - camera.x, boss.telegraph.y - camera.y, boss.telegraph.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#F2E6D0";
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#FF7A1A";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(boss.telegraph.x - camera.x, boss.telegraph.y - camera.y);
+      ctx.lineTo(boss.telegraph.x2 - camera.x, boss.telegraph.y2 - camera.y);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (!boss.alive) {
+    outlinedRect(ctx, x - 12, y - 4, 24, 8, PALETTE.shadow);
+    return;
+  }
+  const fill = boss.hitFlash > 0 ? PALETTE.bone : "#A33A32";
+  outlinedRect(ctx, x - 12, y - 10, 24, 20, fill);
+  outlinedRect(ctx, x - 16, y - 4, 5, 10, PALETTE.rustDark);
+  outlinedRect(ctx, x + 11, y - 4, 5, 10, PALETTE.rustDark);
+  px(ctx, x - 4, y - 14, 8, 4, PALETTE.fire);
+}
+
+export function drawLoot(ctx: CanvasRenderingContext2D, drops: LootDrop[], camera: Camera, time: number): void {
+  for (const drop of drops) {
+    if (drop.collected) continue;
+    const x = Math.round(drop.x - camera.x);
+    const y = Math.round(drop.y - camera.y + Math.sin(time * 5 + drop.x) * 1.5);
+    const color =
+      drop.item.rarity === "prototype-exotic" ? "#E6C35C" : drop.item.rarity === "legendary" ? "#B57BFF" : "#4F8CFF";
+    outlinedRect(ctx, x - 5, y - 5, 10, 10, color);
+    ctx.fillStyle = PALETTE.hud;
+    ctx.font = "5px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(drop.item.rarity === "prototype-exotic" ? "EXO" : drop.item.rarity === "legendary" ? "LEG" : "RARE", x, y - 8);
+  }
+}
+
 export function drawReticle(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.strokeStyle = PALETTE.hud;
   ctx.lineWidth = 1;
@@ -222,8 +328,33 @@ export function drawIntro(ctx: CanvasRenderingContext2D, elapsed: number): void 
   ctx.font = "10px monospace";
   ctx.textAlign = "center";
   ctx.fillText(beat.title, VIEW_W / 2, 22);
-  ctx.font = "7px monospace";
-  ctx.fillText(beat.caption, VIEW_W / 2, 168);
+  ctx.font = "6px monospace";
+  wrapCaption(ctx, beat.caption, VIEW_W / 2, 156, 300);
+}
+
+function wrapCaption(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+): void {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  lines.slice(0, 3).forEach((line, index) => {
+    ctx.fillText(line, x, y + index * 8);
+  });
 }
 
 export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
@@ -234,8 +365,9 @@ export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = PALETTE.hud;
   ctx.font = "8px monospace";
   ctx.textAlign = "center";
-  ctx.fillText("OPERATING TABLE", VIEW_W / 2, 28);
+  ctx.fillText("CLINIC 9", VIEW_W / 2, 22);
   ctx.font = "6px monospace";
-  ctx.fillText("Choose a chassis. The basin is waiting.", VIEW_W / 2, 40);
+  ctx.fillText("CLINIC 9 // GRAFT COMPATIBILITY TERMINAL", VIEW_W / 2, 34);
+  ctx.fillText("Doc Maren: two anchor rigs are graft-ready.", VIEW_W / 2, 44);
 }
 

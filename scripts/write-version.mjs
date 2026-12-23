@@ -6,9 +6,9 @@ import { requireSha } from "./resolve-sha.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sha = await requireSha(root);
 const payload = {
-  name: "Project Revolver",
+  name: "Chamber-6",
   cut: "2026-12-22",
-  gate: 1,
+  gate: 2,
   sha,
   builtAt: new Date().toISOString(),
 };
