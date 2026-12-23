@@ -106,7 +106,7 @@ export const SALVAGE_BASIN = parseMap("basin", "Salvage Basin", [
   "################################################",
 ]);
 
-export const MINI_DUNGEON = parseMap("dungeon", "Salvage Vault", [
+export const MINI_DUNGEON = parseMap("dungeon", "Pump-House 04", [
   "##############################",
   "#............................#",
   "#............................#",

@@ -13,6 +13,7 @@ import {
 import { hitsAnyWall, isOutOfBounds, moveWithCollision } from "./collision";
 import {
   applyHazard,
+  clearHazard,
   clearHazards,
   createHazardRuntime,
   DECON_PAD,
@@ -26,6 +27,7 @@ import { beatAt, INTRO_BEATS, introDuration } from "./intro";
 import { addToInventory, createLoadout, equipItem, tickToast, unequipSlot } from "./loadout";
 import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
+import { BASIN_COMMS, BOSS_BARKS } from "./narrative";
 import { angleTo, dist } from "./math";
 import { VIEW_H, VIEW_W } from "./palette";
 import {
@@ -87,6 +89,11 @@ export class Game {
   private bossKills = 0;
   private derived: DerivedStats | null = null;
   private lootSerial = 0;
+  private comms: string | null = null;
+  private commsTimer = 0;
+  private bossBarkStart = false;
+  private bossBarkHalf = false;
+  private bossBarkDeath = false;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -175,6 +182,7 @@ export class Game {
       loadout: this.loadout,
       derived: this.derived,
       canResetBoss: this.scene === "dungeon" && Boolean(this.boss && !this.boss.alive),
+      comms: this.comms,
     });
   }
 
@@ -212,6 +220,7 @@ export class Game {
     this.lootDrops = [];
     this.bossKills = 0;
     this.scene = "basin";
+    this.showComms(`${BASIN_COMMS.speaker}: ${BASIN_COMMS.line}`, 6);
     this.refreshStats();
     this.camera = followCamera(this.player, this.map);
   }
@@ -224,6 +233,7 @@ export class Game {
 
     if (this.input.consumeLoadoutToggle()) this.loadout.open = !this.loadout.open;
     tickToast(this.loadout, dt);
+    this.tickComms(dt);
 
     if (!player.alive) {
       this.respawn();
@@ -255,6 +265,7 @@ export class Game {
     tickPlayerResources(player, dt);
     const beforeAbility = { x: player.x, y: player.y };
     this.handleAbilities(dt);
+    this.applySixthChamberClear();
     player.radius = radiusFor(player.classId, player.form);
     const dashed = moveWithCollision(
       beforeAbility.x,
@@ -273,6 +284,7 @@ export class Game {
     updateEnemies(world, dt, (enemy, dx, dy) => this.moveEnemy(enemy, dx, dy, map));
     if (this.boss && world.boss) {
       updateBoss(this.boss, player, dt, world.bursts, (dx, dy) => this.moveBoss(dx, dy, map));
+      this.updateBossBarks();
       if (!this.boss.alive && this.lootDrops.length === 0) this.spawnBossLoot();
     }
 
@@ -363,8 +375,12 @@ export class Game {
   private resetBossFight(): void {
     if (!this.player || !this.map || this.map.id !== "dungeon") return;
     const spawn = this.map.bossSpawn ?? { x: this.map.playerSpawn.x, y: this.map.playerSpawn.y - 64 };
+    const repeat = this.bossKills > 0 || this.bossBarkDeath;
     this.boss = createBoss(spawn.x, spawn.y);
     this.lootDrops = [];
+    this.bossBarkStart = false;
+    this.bossBarkHalf = false;
+    this.bossBarkDeath = false;
     this.world = {
       player: this.player,
       enemies: [],
@@ -374,6 +390,46 @@ export class Game {
     };
     this.player.x = this.map.playerSpawn.x;
     this.player.y = this.map.playerSpawn.y;
+    this.showComms(repeat ? BOSS_BARKS.reset : BOSS_BARKS.start, 5);
+    this.bossBarkStart = true;
+  }
+
+  private showComms(text: string, seconds: number): void {
+    this.comms = text;
+    this.commsTimer = seconds;
+  }
+
+  private tickComms(dt: number): void {
+    if (this.commsTimer <= 0) return;
+    this.commsTimer = Math.max(0, this.commsTimer - dt);
+    if (this.commsTimer === 0) this.comms = null;
+  }
+
+  private updateBossBarks(): void {
+    if (!this.boss) return;
+    if (!this.bossBarkStart) {
+      this.showComms(BOSS_BARKS.start, 5);
+      this.bossBarkStart = true;
+    }
+    if (this.boss.alive && this.boss.hp <= this.boss.maxHp * 0.5 && !this.bossBarkHalf) {
+      this.showComms(BOSS_BARKS.half, 5);
+      this.bossBarkHalf = true;
+    }
+    if (!this.boss.alive && !this.bossBarkDeath) {
+      this.showComms(BOSS_BARKS.defeat, 5);
+      this.bossBarkDeath = true;
+    }
+  }
+
+  private applySixthChamberClear(): void {
+    const player = this.player;
+    if (!player?.pendingHazardClear) return;
+    player.pendingHazardClear = false;
+    const status = this.hazards.statuses[0];
+    if (!status) return;
+    if (status.stacks > 1) status.stacks -= 1;
+    else clearHazard(this.hazards, status.id);
+    this.refreshStats();
   }
 
   private spawnBossLoot(): void {

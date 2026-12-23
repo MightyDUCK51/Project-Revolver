@@ -1,3 +1,4 @@
+import { SIXTH_CHAMBER_FLAVOR } from "./narrative";
 import { SeededRng } from "./rng";
 import type { ClassId, LootItem, LootPerk, LootRarity, LootSlot, LootStats } from "./types";
 
@@ -29,6 +30,7 @@ export const EXOTICS: Record<ClassId, LootItem> = {
     ],
     exotic: true,
     effectId: "exotic-revolver-heart",
+    flavor: null,
   },
   chemist: {
     id: "exotic-catalyst-twin",
@@ -46,7 +48,27 @@ export const EXOTICS: Record<ClassId, LootItem> = {
     ],
     exotic: true,
     effectId: "exotic-catalyst-twin",
+    flavor: null,
   },
+};
+
+export const SIXTH_CHAMBER: LootItem = {
+  id: "exotic-sixth-chamber",
+  name: "The Sixth Chamber",
+  rarity: "prototype-exotic",
+  slot: "exotic",
+  classId: null,
+  stats: { power: 17, armor: 5, vitality: 9, speed: 5 },
+  perks: [
+    {
+      id: "dead-water-cycling",
+      name: "Dead Water Cycling",
+      summary: "Every 6th primary shot fires a superheated purifying slug that detonates for burst damage and clears 1 hazard stack.",
+    },
+  ],
+  exotic: true,
+  effectId: "exotic-sixth-chamber",
+  flavor: SIXTH_CHAMBER_FLAVOR,
 };
 
 const RARE_NAMES = ["Basin Sidearm", "Yard Plate", "Runoff Greaves", "Salvage Coil"];
@@ -102,13 +124,15 @@ export function cloneItem(item: LootItem, instanceId: string): LootItem {
     stats: { ...item.stats },
     perks: item.perks.map((perk) => ({ ...perk })),
     effectId: item.effectId,
+    flavor: item.flavor,
   };
 }
 
 export function rollLootItem(rng: SeededRng, classId: ClassId, serial: number): LootItem {
   const rarity = rarityFromRoll(rng.next());
   if (rarity === "prototype-exotic") {
-    return cloneItem(EXOTICS[classId], `drop-${serial}-exotic`);
+    void classId;
+    return cloneItem(SIXTH_CHAMBER, `drop-${serial}-exotic`);
   }
 
   const slot = slotFor(rarity, rng);
@@ -123,6 +147,7 @@ export function rollLootItem(rng: SeededRng, classId: ClassId, serial: number): 
     perks: rarity === "legendary" ? rollLegendaryPerks(rng) : [],
     exotic: false,
     effectId: null,
+    flavor: null,
   };
 }
 

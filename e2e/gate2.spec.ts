@@ -255,7 +255,9 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await walkPortal(page);
   await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
   await expect(page.getByTestId("boss-bar")).toBeVisible();
-  await expect(page.getByTestId("boss-name")).toHaveText("Vault Warden");
+  await expect(page.getByTestId("zone-label")).toHaveText("Pump-House 04");
+  await expect(page.getByTestId("boss-name")).toHaveText("Foreman Vex, the Valve-Keep");
+  await page.screenshot({ path: `${ARTIFACTS}/foreman_vex_pump_house_04.png` });
   expect((await state(page)).boss!.hp).toBe((await state(page)).boss!.maxHp);
 
   const telegraphStart = Date.now();
@@ -307,14 +309,19 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await page.evaluate((id) => {
     (window as unknown as { __REVOLVER__: { equipItem: (itemId: string) => boolean } }).__REVOLVER__.equipItem(id);
   }, exotic!.id);
-  await expect.poll(async () => (await state(page)).player!.exoticId).toBe("exotic-revolver-heart");
+  await expect.poll(async () => (await state(page)).player!.exoticId).toBe("exotic-sixth-chamber");
   await expect(page.getByTestId("loadout-panel")).toContainText("prototype Exotic");
   await expect(page.getByTestId("loadout-panel")).toContainText("legendary");
   const before = (await state(page)).player!.exoticProcs;
-  await fireSlot(page, 1, 90);
+  for (let i = 0; i < 6; i += 1) {
+    await fireSlot(page, 1, 90);
+    await page.waitForTimeout(320);
+  }
   await expect.poll(async () => (await state(page)).player!.exoticProcs).toBeGreaterThan(before);
+  await fireSlot(page, 1, 90);
   await expect(page.getByTestId("exotic-banner")).toBeVisible();
-  await expect(page.getByTestId("loadout-panel")).toContainText("Revolver Heart");
+  await expect(page.getByTestId("loadout-panel")).toContainText("The Sixth Chamber");
+  await expect(page.getByTestId("loadout-panel")).toContainText("Dead Water Cycling");
   await expect(page.getByTestId("loadout-panel")).toContainText("rare");
   await expect(page.getByTestId("loadout-panel")).toContainText("legendary");
   await page.screenshot({ path: `${ARTIFACTS}/ac6_loadout_exotic_combat.png` });
@@ -328,7 +335,7 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   expect((await state(page)).errors).toEqual([]);
 });
 
-test("FX-04 Chemist can kill the Vault Warden", async ({ page }) => {
+test("FX-04 Chemist can kill Foreman Vex, the Valve-Keep", async ({ page }) => {
   const errors = attachErrorGuards(page);
   await skipIntro(page);
   await page.getByTestId("select-chemist").click();

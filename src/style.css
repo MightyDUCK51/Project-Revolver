@@ -190,6 +190,31 @@ body {
   pointer-events: auto;
 }
 
+.clinic-banner {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  background: rgba(20, 18, 26, 0.88);
+  border: 2px solid var(--bone);
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.clinic-banner strong {
+  display: block;
+  font-size: 16px;
+}
+
+.clinic-banner span,
+.clinic-banner p {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #d8cbb3;
+}
+
 .selector-cards {
   display: flex;
   gap: 16px;
@@ -292,7 +317,7 @@ body {
   top: 86px;
   left: 50%;
   transform: translateX(-50%);
-  width: 280px;
+  width: 360px;
   background: rgba(20, 18, 26, 0.86);
   border: 2px solid var(--outline);
   padding: 4px 8px;
@@ -316,6 +341,20 @@ body {
   height: 100%;
   width: 100%;
   background: #d64545;
+}
+
+#comms-line {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  max-width: 520px;
+  background: rgba(20, 18, 26, 0.82);
+  border: 2px solid var(--outline);
+  padding: 6px 10px;
+  font-size: 11px;
+  text-align: center;
+  pointer-events: none;
 }
 
 #loot-toast {
@@ -400,6 +439,12 @@ body {
   gap: 8px;
 }
 
+.loot-flavor {
+  margin: 4px 0;
+  color: #e6c35c;
+  font-style: italic;
+}
+
 .loot-card ul {
   margin: 4px 0;
   padding-left: 16px;
@@ -428,6 +473,7 @@ body {
 #loot-toast[hidden],
 #loadout-panel[hidden],
 #reset-boss[hidden],
-#exotic-banner[hidden] {
+#exotic-banner[hidden],
+#comms-line[hidden] {
   display: none;
 }

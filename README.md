@@ -2,7 +2,7 @@
 
 Playable web build for the locked vertical-slice cut `2026-12-22`.
 
-This branch ships **Gate 2** on top of Gate 1: `AC-1` boot/intro, `AC-2` Chassis-Shifter and Chemist, `AC-3` Salvage Basin combat and vault portal, `AC-4` contaminated-water hazards, `AC-5` repeatable Salvage Vault boss, and `AC-6` Rare / Legendary / prototype Exotic loot with a minimal loadout.
+This branch ships **Gate 2** on top of Gate 1: `AC-1` boot/intro through Clinic 9, `AC-2` Chassis-Shifter and Chemist, `AC-3` Salvage Basin combat and Pump-House 04 portal, `AC-4` contaminated-water hazards, `AC-5` repeatable Foreman Vex fight, and `AC-6` Rare / Legendary / prototype Exotic loot with a minimal loadout.
 
 ## Play
 

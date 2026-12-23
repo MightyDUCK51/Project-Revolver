@@ -3,6 +3,7 @@ import { activateAbility, createPlayer, type CombatWorld } from "../src/game/com
 import { createLoadout, equipItem } from "../src/game/loadout";
 import {
   EXOTICS,
+  SIXTH_CHAMBER,
   perkSignature,
   QA_LOOT_SEED,
   sampleHasAllRarities,
@@ -20,7 +21,7 @@ describe("FX-04 randomized loot and loadout", () => {
       const legendaries = sample.filter((item) => item.rarity === "legendary");
       const signatures = new Set(legendaries.map(perkSignature));
       expect(signatures.size).toBeGreaterThanOrEqual(2);
-      expect(sample.some((item) => item.rarity === "prototype-exotic" && item.classId === classId)).toBe(true);
+      expect(sample.some((item) => item.rarity === "prototype-exotic" && item.name === "The Sixth Chamber")).toBe(true);
       expect(sampleTenDrops(QA_LOOT_SEED, classId).map((item) => item.id + item.rarity)).toEqual(
         sample.map((item) => item.id + item.rarity),
       );
@@ -64,5 +65,28 @@ describe("FX-04 randomized loot and loadout", () => {
     expect(chemist.exoticId).toBe("exotic-catalyst-twin");
     expect(chemist.exoticProcs).toBeGreaterThan(0);
     expect(chemistWorld.bursts.some((burst) => burst.color === "#F2E6D0")).toBe(true);
+  });
+
+  it("lets both anchor classes equip The Sixth Chamber and trigger Dead Water Cycling", () => {
+    for (const classId of ["chassis-shifter", "chemist"] as const) {
+      const player = createPlayer(classId, 40, 40);
+      const loadout = createLoadout();
+      loadout.inventory.push({ ...SIXTH_CHAMBER, perks: SIXTH_CHAMBER.perks.map((perk) => ({ ...perk })) });
+      expect(equipItem(loadout, SIXTH_CHAMBER.id, classId)).toBe(true);
+      applyDerivedStats(player, computeDerivedStats(player, loadout, createHazardRuntime()));
+      const world: CombatWorld = { player, enemies: [], projectiles: [], bursts: [], boss: null };
+      if (classId === "chassis-shifter") {
+        for (let i = 0; i < 6; i += 1) {
+          player.cooldowns[0] = 0;
+          activateAbility(world, 1, 0.016, true);
+        }
+      } else {
+        activateAbility(world, 1, 1.8, true);
+      }
+      expect(player.exoticId).toBe("exotic-sixth-chamber");
+      expect(player.exoticProcs).toBeGreaterThan(0);
+      expect(player.pendingHazardClear).toBe(true);
+      expect(world.projectiles.some((shot) => shot.color === "#FFF4A8")).toBe(true);
+    }
   });
 });

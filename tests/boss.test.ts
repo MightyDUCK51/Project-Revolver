@@ -9,11 +9,12 @@ function currentTelegraph(boss: BossState): Telegraph | null {
   return boss.telegraph;
 }
 
-describe("FX-04 Salvage Vault boss", () => {
-  it("spawns the Vault Warden at full HP in the mini-dungeon", () => {
+describe("FX-04 Pump-House 04 boss", () => {
+  it("spawns Foreman Vex, the Valve-Keep at full HP in the mini-dungeon", () => {
     expect(MINI_DUNGEON.bossSpawn).toBeTruthy();
+    expect(MINI_DUNGEON.name).toBe("Pump-House 04");
     const boss = createBoss(MINI_DUNGEON.bossSpawn!.x, MINI_DUNGEON.bossSpawn!.y);
-    expect(boss.name).toBe("Vault Warden");
+    expect(boss.name).toBe("Foreman Vex, the Valve-Keep");
     expect(boss.hp).toBe(BOSS_MAX_HP);
     expect(boss.maxHp).toBe(BOSS_MAX_HP);
     expect(boss.alive).toBe(true);

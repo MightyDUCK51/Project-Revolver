@@ -129,6 +129,7 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
   switch (ability.id) {
     case "rivet-shot":
       spawnProjectile(world, player.x, player.y, aim, 210, 16, 2, "#E6D7BE", 0.7);
+      notePrimaryShot(world);
       if (player.exoticId === "exotic-revolver-heart") {
         spawnProjectile(world, player.x, player.y, aim + 0.04, 240, 12, 3, "#FF7A1A", 0.8, true);
         player.exoticProcs += 1;
@@ -172,6 +173,7 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
       return true;
     case "siege-round":
       spawnProjectile(world, player.x, player.y, aim, 170, 30, 3, "#FF7A1A", 0.85);
+      notePrimaryShot(world);
       if (player.exoticId === "exotic-revolver-heart") {
         spawnProjectile(world, player.x, player.y, aim + 0.05, 210, 16, 3, "#FFD27A", 0.9, true);
         player.exoticProcs += 1;
@@ -222,6 +224,11 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
         player.exoticProcs += 1;
         world.bursts.push({ x: px, y: py, radius: 16, life: 0.16, maxLife: 0.16, color: "#F2E6D0" });
       }
+      player.jetShotTimer += dt;
+      while (player.jetShotTimer >= 0.28) {
+        player.jetShotTimer -= 0.28;
+        notePrimaryShot(world);
+      }
       return true;
     }
     case "fire-jet": {
@@ -245,6 +252,11 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
         player.exoticProcs += 1;
         world.bursts.push({ x: px, y: py, radius: 16, life: 0.16, maxLife: 0.16, color: "#C9A227" });
       }
+      player.jetShotTimer += dt;
+      while (player.jetShotTimer >= 0.28) {
+        player.jetShotTimer -= 0.28;
+        notePrimaryShot(world);
+      }
       return true;
     }
     case "cryo-flask": {
@@ -253,6 +265,7 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
       const ty = player.y + dir.y * 42;
       aoeHit(world, tx, ty, 18, 20);
       world.bursts.push({ x: tx, y: ty, radius: 18, life: 0.3, maxLife: 0.3, color: "#6FD3F5" });
+      notePrimaryShot(world);
       player.cooldowns[2] = ability.cooldown;
       return true;
     }
@@ -262,6 +275,7 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
       const ty = player.y + dir.y * 42;
       aoeHit(world, tx, ty, 18, 24);
       world.bursts.push({ x: tx, y: ty, radius: 18, life: 0.3, maxLife: 0.3, color: "#FF7A1A" });
+      notePrimaryShot(world);
       player.cooldowns[3] = ability.cooldown;
       return true;
     }
@@ -414,7 +428,26 @@ export function createPlayer(classId: ClassId, x: number, y: number): PlayerStat
     resourceRate: 1,
     exoticId: null,
     exoticProcs: 0,
+    primaryShots: 0,
+    jetShotTimer: 0,
+    pendingHazardClear: false,
   };
+}
+
+function notePrimaryShot(world: CombatWorld): void {
+  const player = world.player;
+  player.primaryShots += 1;
+  if (player.exoticId !== "exotic-sixth-chamber") return;
+  if (player.primaryShots % 6 !== 0) return;
+  const aim = player.aimAngle;
+  spawnProjectile(world, player.x, player.y, aim, 280, 34, 6, "#FFF4A8", 1.1, true);
+  const tx = player.x + Math.cos(aim) * 36;
+  const ty = player.y + Math.sin(aim) * 36;
+  aoeHit(world, tx, ty, 22, 28);
+  world.bursts.push({ x: tx, y: ty, radius: 22, life: 0.28, maxLife: 0.28, color: "#FFF4A8" });
+  world.bursts.push({ x: player.x, y: player.y, radius: 14, life: 0.2, maxLife: 0.2, color: "#6FD3F5" });
+  player.exoticProcs += 1;
+  player.pendingHazardClear = true;
 }
 
 export function createSquad(idStart: number, members: { x: number; y: number }[]): EnemyState[] {

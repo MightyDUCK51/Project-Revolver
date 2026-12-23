@@ -63,6 +63,9 @@ export interface PlayerState {
   resourceRate: number;
   exoticId: string | null;
   exoticProcs: number;
+  primaryShots: number;
+  jetShotTimer: number;
+  pendingHazardClear: boolean;
 }
 
 export interface EnemyState {
@@ -162,6 +165,7 @@ export interface LootItem {
   perks: LootPerk[];
   exotic: boolean;
   effectId: string | null;
+  flavor: string | null;
 }
 
 export interface LootDrop {

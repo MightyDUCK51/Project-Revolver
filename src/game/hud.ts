@@ -32,6 +32,7 @@ export class Hud {
   private loadoutButton: HTMLButtonElement;
   private resetBossButton: HTMLButtonElement;
   private exoticBanner: HTMLElement;
+  private commsLine: HTMLElement;
   private loadoutSignature = "";
   onToggleLoadout: (() => void) | null = null;
   onResetBoss: (() => void) | null = null;
@@ -59,6 +60,7 @@ export class Hud {
     this.loadoutButton = required("loadout-toggle") as HTMLButtonElement;
     this.resetBossButton = required("reset-boss") as HTMLButtonElement;
     this.exoticBanner = required("exotic-banner");
+    this.commsLine = required("comms-line");
     this.loadoutButton.addEventListener("click", (event) => {
       event.preventDefault();
       this.onToggleLoadout?.();
@@ -95,6 +97,7 @@ export class Hud {
       loadout: LoadoutState;
       derived: DerivedStats | null;
       canResetBoss: boolean;
+      comms: string | null;
     },
   ): void {
     const inPlay = scene === "basin" || scene === "dungeon";
@@ -102,6 +105,8 @@ export class Hud {
     this.selector.hidden = scene !== "selector";
     this.introHint.hidden = scene !== "intro";
     this.zone.textContent = zoneName ?? "";
+    this.commsLine.hidden = !inPlay || !extras?.comms;
+    this.commsLine.textContent = extras?.comms ?? "";
 
     if (!player || !inPlay) return;
 
@@ -222,6 +227,7 @@ export class Hud {
           <span>${item.rarity === "prototype-exotic" ? "prototype Exotic" : item.rarity}</span>
         </header>
         <p>PWR ${item.stats.power} · ARM ${item.stats.armor} · VIT ${item.stats.vitality} · SPD ${item.stats.speed}</p>
+        ${item.flavor ? `<p class="loot-flavor">"${item.flavor}"</p>` : ""}
         ${perks ? `<ul>${perks}</ul>` : "<p>Stat bonuses only</p>"}
         ${action}
       </article>`;

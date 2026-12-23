@@ -77,7 +77,7 @@ export function drawZone(
   }
 
   if (map.portal) {
-    drawPortal(ctx, map.portal.x - camera.x, map.portal.y - camera.y, time, "VAULT");
+    drawPortal(ctx, map.portal.x - camera.x, map.portal.y - camera.y, time, "PUMP");
   }
   if (map.exit) {
     drawPortal(ctx, map.exit.x - camera.x, map.exit.y - camera.y, time, "BASIN");
@@ -340,8 +340,9 @@ export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = PALETTE.hud;
   ctx.font = "8px monospace";
   ctx.textAlign = "center";
-  ctx.fillText("OPERATING TABLE", VIEW_W / 2, 28);
+  ctx.fillText("CLINIC 9", VIEW_W / 2, 22);
   ctx.font = "6px monospace";
-  ctx.fillText("Choose a chassis. The basin is waiting.", VIEW_W / 2, 40);
+  ctx.fillText("CLINIC 9 // GRAFT COMPATIBILITY TERMINAL", VIEW_W / 2, 34);
+  ctx.fillText("Doc Maren: two anchor rigs are graft-ready.", VIEW_W / 2, 44);
 }
 

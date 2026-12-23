@@ -1,7 +1,7 @@
 import { circlesOverlap, dist, normalize } from "./math";
 import type { BossState, BurstFx, PlayerState, Telegraph } from "./types";
 
-export const BOSS_NAME = "Vault Warden";
+export const BOSS_NAME = "Foreman Vex, the Valve-Keep";
 export const BOSS_MAX_HP = 240;
 export const BOSS_ID = 100;
 

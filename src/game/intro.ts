@@ -7,34 +7,34 @@ export interface IntroBeat {
 
 export const INTRO_BEATS: IntroBeat[] = [
   {
-    id: "opening",
+    id: "hydro",
     duration: 4.2,
-    title: "PROJECT REVOLVER",
-    caption: "The last dry night before the yards went quiet.",
+    title: "REVOLVER HYDRO-LOGISTICS",
+    caption: 'Basin Sector 4: "Revolver Hydro-Grid reports 99.8% purity."',
   },
   {
-    id: "attack",
-    duration: 4.4,
-    title: "REVOLVER ATTACK",
-    caption: "A walking gun-frame drops from the smoke and opens fire.",
+    id: "turn",
+    duration: 4.0,
+    title: "THE TURN",
+    caption: "The Hydro-Grid goes quiet. Sector 4 starts to rot.",
   },
   {
-    id: "shot",
-    duration: 4.2,
-    title: "SHOT DOWN",
-    caption: "You take the round. The basin goes dark.",
+    id: "enforcer",
+    duration: 4.0,
+    title: "REVOLVER ENFORCER",
+    caption: "A Revolver Enforcer puts you down in the yards.",
   },
   {
-    id: "presumed",
-    duration: 3.4,
-    title: "PRESUMED DEAD",
-    caption: "Salvage crews mark the body and move on.",
+    id: "chamber",
+    duration: 3.6,
+    title: "CHAMBER-6 // VIABLE",
+    caption: "The Enforcer tags the body CHAMBER-6 // VIABLE.",
   },
   {
-    id: "table",
-    duration: 2.8,
-    title: "OPERATING TABLE",
-    caption: "Something in the chassis refuses to stay dead.",
+    id: "clinic",
+    duration: 3.0,
+    title: "CLINIC 9",
+    caption: "Doc Maren opens the graft compatibility terminal.",
   },
 ];
 
