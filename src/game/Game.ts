@@ -27,7 +27,7 @@ import { beatAt, INTRO_BEATS, introDuration } from "./intro";
 import { addToInventory, createLoadout, equipItem, tickToast, unequipSlot } from "./loadout";
 import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
-import { BASIN_COMMS, BOSS_BARKS, MAREN_AFTER_PATROL, PATROL_OVERHEARD } from "./narrative";
+import { BASIN_COMMS, BOSS_BARKS, PATROL_OVERHEARD, VOSS_AFTER_PATROL } from "./narrative";
 import { angleTo, dist } from "./math";
 import { VIEW_H, VIEW_W } from "./palette";
 import {
@@ -95,7 +95,9 @@ export class Game {
   private bossBarkHalf = false;
   private bossBarkDeath = false;
   private patrolHeard = false;
-  private marenAfterPatrol = false;
+  private vossAfterPatrol = false;
+  private deaths = 0;
+  private lastDeathCause: "hazard" | "boss" | "combat" | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -223,7 +225,9 @@ export class Game {
     this.bossKills = 0;
     this.scene = "basin";
     this.patrolHeard = false;
-    this.marenAfterPatrol = false;
+    this.vossAfterPatrol = false;
+    this.deaths = 0;
+    this.lastDeathCause = null;
     this.showComms(`${BASIN_COMMS.speaker}: ${BASIN_COMMS.line}`, 6);
     this.refreshStats();
     this.camera = followCamera(this.player, this.map);
@@ -298,6 +302,10 @@ export class Game {
       .filter((burst) => burst.life > 0);
 
     tickHazards(this.hazards, player, dt, this.scene === "basin" || this.scene === "dungeon" ? this.scene : null);
+    if (!player.alive) {
+      this.respawn();
+      return;
+    }
     this.collectLoot();
     this.tryPortals();
     this.camera = followCamera(player, map);
@@ -417,14 +425,14 @@ export class Game {
       const near = living.some(
         (enemy) => enemy.aggro || dist(this.player!.x, this.player!.y, enemy.x, enemy.y) < 96,
       );
-      if (near) {
+      if (near && !this.comms) {
         this.showComms(PATROL_OVERHEARD, 8);
         this.patrolHeard = true;
       }
     }
-    if (!this.marenAfterPatrol && this.basinEnemies.length > 0 && living.length === 0) {
-      this.showComms(MAREN_AFTER_PATROL, 9);
-      this.marenAfterPatrol = true;
+    if (!this.vossAfterPatrol && this.basinEnemies.length > 0 && living.length === 0) {
+      this.showComms(VOSS_AFTER_PATROL, 9);
+      this.vossAfterPatrol = true;
     }
   }
 
@@ -504,17 +512,50 @@ export class Game {
     this.camera = followCamera(this.player, this.map);
   }
 
+  private deathCause(): "hazard" | "boss" | "combat" {
+    if (this.scene === "dungeon" && this.boss) return "boss";
+    if (this.hazards.statuses.some((status) => status.id === "spore-mist")) return "hazard";
+    return "combat";
+  }
+
   private respawn(): void {
-    if (!this.player || !this.map) return;
-    const kit = CLASS_KITS[this.player.classId];
-    this.player.hp = this.player.maxHp || kit.maxHp;
+    if (!this.player) return;
+    this.lastDeathCause = this.deathCause();
+    this.deaths += 1;
+
+    this.map = SALVAGE_BASIN;
+    this.scene = "basin";
+    this.boss = null;
+    this.lootDrops = [];
+    this.world = {
+      player: this.player,
+      enemies: this.basinEnemies,
+      projectiles: [],
+      bursts: [],
+      boss: null,
+    };
+
+    const spawn = SALVAGE_BASIN.playerSpawn;
+    this.player.x = spawn.x;
+    this.player.y = spawn.y;
+    this.player.spawnX = spawn.x;
+    this.player.spawnY = spawn.y;
     this.player.alive = true;
-    this.player.x = this.player.spawnX;
-    this.player.y = this.player.spawnY;
-    this.player.invuln = 1;
+    this.player.invuln = 1.2;
     this.player.cryo = 100;
     this.player.fire = 100;
+    this.player.cooldowns = [0, 0, 0, 0, 0, 0];
+    this.player.guard = 0;
+    this.player.form = "base";
+    this.player.radius = radiusFor(this.player.classId, "base");
+    this.player.pendingHazardClear = false;
+    this.player.jetShotTimer = 0;
+    this.abilityLatch.clear();
+    this.loadout.open = false;
     clearHazards(this.hazards);
+    this.refreshStats();
+    this.player.hp = this.player.maxHp || CLASS_KITS[this.player.classId].maxHp;
+    this.camera = followCamera(this.player, this.map);
   }
 
   private refreshStats(): void {
@@ -643,6 +684,7 @@ export class Game {
             cryo: player.cryo,
             fire: player.fire,
             kills: player.kills,
+            alive: player.alive,
             screenX: worldToScreen(player.x, player.y, camera).x,
             screenY: worldToScreen(player.x, player.y, camera).y,
             damageMul: player.damageMul,
@@ -743,6 +785,8 @@ export class Game {
       lootToast: this.loadout.toast,
       bossKills: this.bossKills,
       derived: this.derived,
+      deaths: this.deaths,
+      lastDeathCause: this.lastDeathCause,
     };
   }
 }

@@ -1,5 +1,5 @@
 export const BASIN_COMMS = {
-  speaker: "Doc Maren",
+  speaker: "Dr. Iona Voss",
   title: "Dead Water, Live Wire",
   line: "Rig radio: Dead Water, Live Wire. Keep the chassis moving.",
 };
@@ -7,7 +7,7 @@ export const BASIN_COMMS = {
 export const PATROL_OVERHEARD =
   "Clinic 9's still drawing power off the dead grid. Command wants the surgeon bagged and the scrap recovered.";
 
-export const MAREN_AFTER_PATROL =
+export const VOSS_AFTER_PATROL =
   "Hold everything—your pre-war ID is on this chip. Stamped 'CHAMBER-6: VIABLE.' Revolver calls that a dead body. Don't ask me why I know otherwise.";
 
 export const BOSS_BARKS = {

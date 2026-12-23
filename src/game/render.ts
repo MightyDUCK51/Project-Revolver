@@ -368,6 +368,6 @@ export function drawSelectorBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillText("CLINIC 9", VIEW_W / 2, 22);
   ctx.font = "6px monospace";
   ctx.fillText("CLINIC 9 // GRAFT COMPATIBILITY TERMINAL", VIEW_W / 2, 34);
-  ctx.fillText("Doc Maren: two anchor rigs are graft-ready.", VIEW_W / 2, 44);
+  ctx.fillText("Dr. Iona Voss: two anchor rigs are graft-ready.", VIEW_W / 2, 44);
 }
 

@@ -34,7 +34,7 @@ export const INTRO_BEATS: IntroBeat[] = [
     id: "clinic",
     duration: 3.0,
     title: "CLINIC 9",
-    caption: "Doc Maren opens the graft compatibility terminal.",
+    caption: "Dr. Iona Voss opens the graft compatibility terminal.",
   },
 ];
 

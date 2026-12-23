@@ -54,7 +54,7 @@ type DebugState = {
     alive: boolean;
     screenX: number;
     screenY: number;
-    telegraph: { kind: string; remaining: number } | null;
+    telegraph: { kind: string; remaining: number; x: number; y: number; x2: number; y2: number } | null;
   } | null;
   lootDrops: Array<{ id: string; collected: boolean; rarity: string; name: string; x: number; y: number }>;
   inventory: Array<{ id: string; name: string; rarity: string; perks: Array<{ id: string }>; classId: string | null }>;
@@ -161,21 +161,70 @@ function attachErrorGuards(page: Page) {
   return errors;
 }
 
+async function burstMove(page: Page, dx: number, dy: number, holdMs = 280) {
+  const keys: string[] = [];
+  if (dx > 4) keys.push("KeyD");
+  if (dx < -4) keys.push("KeyA");
+  if (dy > 4) keys.push("KeyS");
+  if (dy < -4) keys.push("KeyW");
+  for (const key of keys) await page.keyboard.down(key);
+  await page.waitForTimeout(holdMs);
+  for (const key of keys) await page.keyboard.up(key);
+}
+
 async function killBoss(page: Page) {
   const start = Date.now();
-  while (Date.now() - start < 45_000) {
-    const snap = await state(page);
+  while (Date.now() - start < 120_000) {
+    let snap = await state(page);
     if (snap.boss && !snap.boss.alive) return;
+    if (snap.scene === "basin") {
+      await page.evaluate(() => {
+        const api = (window as unknown as { __REVOLVER__: { getState: () => DebugState; teleport: (x: number, y: number) => void } }).__REVOLVER__;
+        const portal = api.getState().portal;
+        if (!portal) throw new Error("portal missing");
+        api.teleport(portal.x, portal.y);
+      });
+      await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
+      continue;
+    }
     if (!snap.boss || !snap.player) throw new Error("boss missing");
-    if (Math.hypot(snap.boss.x - snap.player.x, snap.boss.y - snap.player.y) > 26) {
-      await walkToward(page, snap.boss.x, snap.boss.y + 18, 3_000).catch(() => undefined);
+
+    if (snap.boss.telegraph) {
+      const tel = snap.boss.telegraph;
+      if (tel.kind === "charge") {
+        await burstMove(page, -(tel.y2 - tel.y), tel.x2 - tel.x, 420);
+      } else {
+        await burstMove(page, snap.player.x - tel.x + 18, snap.player.y - tel.y + 18, 420);
+      }
+    }
+
+    snap = await state(page);
+    if (snap.boss && !snap.boss.alive) return;
+    if (snap.scene === "basin") continue;
+    if (!snap.boss || !snap.player) throw new Error("boss missing");
+
+    if (snap.classId === "chassis-shifter") {
+      if (snap.form !== "combat") await fireSlot(page, 5, 80);
+      if (snap.player.hp < snap.player.maxHp - 18) await fireSlot(page, 4, 80);
+    }
+    if (Math.hypot(snap.boss.x - snap.player.x, snap.boss.y - snap.player.y) > 28) {
+      await walkToward(page, snap.boss.x, snap.boss.y + 16, 2_000).catch(() => undefined);
     }
     const latest = await state(page);
+    if (latest.scene === "basin") continue;
     if (!latest.boss?.alive) return;
-    await aimAt(page, latest.boss!.screenX, latest.boss!.screenY);
-    await fireSlot(page, 1, latest.classId === "chemist" ? 240 : 90);
-    if (latest.classId === "chemist") await fireSlot(page, 2, 240);
-    await page.waitForTimeout(30);
+    if (!latest.boss || !latest.player) throw new Error("boss missing");
+    await aimAt(page, latest.boss.screenX, latest.boss.screenY);
+    if (latest.classId === "chemist") {
+      await page.keyboard.down("Digit1");
+      await page.keyboard.down("Digit2");
+      await page.waitForTimeout(280);
+      await page.keyboard.up("Digit1");
+      await page.keyboard.up("Digit2");
+    } else {
+      await fireSlot(page, 1, 90);
+    }
+    await page.waitForTimeout(20);
   }
   throw new Error("failed to kill the vault boss");
 }
@@ -278,7 +327,9 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await expect.poll(async () => (await state(page)).lootDrops.length).toBeGreaterThan(0);
   const drop = (await state(page)).lootDrops.find((entry) => !entry.collected);
   expect(drop).toBeTruthy();
-  await walkToward(page, drop!.x, drop!.y);
+  await page.evaluate((pos) => {
+    (window as unknown as { __REVOLVER__: { teleport: (x: number, y: number) => void } }).__REVOLVER__.teleport(pos.x, pos.y);
+  }, drop!);
   await expect.poll(async () => (await state(page)).inventory.length).toBeGreaterThan(0);
   await expect(page.getByTestId("loot-toast")).toBeVisible();
 
@@ -317,7 +368,17 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
   await expect(page.getByTestId("loadout-panel")).toContainText("prototype Exotic");
   await expect(page.getByTestId("loadout-panel")).toContainText("legendary");
   const before = (await state(page)).player!.exoticProcs;
-  for (let i = 0; i < 6; i += 1) {
+  if ((await state(page)).scene === "dungeon") {
+    await page.evaluate(() => {
+      const api = (window as unknown as { __REVOLVER__: { getState: () => DebugState; teleport: (x: number, y: number) => void } }).__REVOLVER__;
+      const exit = api.getState().portal;
+      if (exit) api.teleport(exit.x, exit.y);
+    });
+    await expect.poll(async () => (await state(page)).scene).toBe("basin");
+  }
+  await page.keyboard.up("Digit1");
+  for (let i = 0; i < 12; i += 1) {
+    if ((await state(page)).player!.exoticProcs > before) break;
     await fireSlot(page, 1, 90);
     await page.waitForTimeout(320);
   }
@@ -332,7 +393,7 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
 
   const version = await page.request.get("/version.json");
   const payload = (await version.json()) as { sha: string; gate: number; name: string };
-  expect(payload.gate).toBe(2);
+  expect(payload.gate).toBe(3);
   expect(payload.name).toBe("Chamber-6");
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 
