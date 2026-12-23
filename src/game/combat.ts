@@ -1,12 +1,23 @@
+import { hurtBoss } from "./boss";
 import { abilitiesFor } from "./classes";
 import { circlesOverlap, dist, normalize } from "./math";
-import type { BurstFx, ClassId, EnemyState, PlayerState, Projectile } from "./types";
+import type { BossState, BurstFx, ClassId, EnemyState, PlayerState, Projectile } from "./types";
 
 export interface CombatWorld {
   player: PlayerState;
   enemies: EnemyState[];
   projectiles: Projectile[];
   bursts: BurstFx[];
+  boss?: BossState | null;
+}
+
+function outgoing(world: CombatWorld, damage: number): number {
+  return damage * (world.player.damageMul || 1);
+}
+
+function hitBoss(world: CombatWorld, damage: number): void {
+  if (!world.boss?.alive) return;
+  hurtBoss(world.boss, damage);
 }
 
 function hurtEnemy(enemy: EnemyState, damage: number): boolean {
@@ -69,7 +80,17 @@ export function coneHit(
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
     if (Math.abs(diff) <= halfArc) {
-      addKill(player, hurtEnemy(enemy, damage));
+      addKill(player, hurtEnemy(enemy, outgoing(world, damage)));
+    }
+  }
+  if (world.boss?.alive) {
+    const d = dist(player.x, player.y, world.boss.x, world.boss.y);
+    if (d <= range + world.boss.radius) {
+      const ang = Math.atan2(world.boss.y - player.y, world.boss.x - player.x);
+      let diff = ang - player.aimAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) <= halfArc) hitBoss(world, outgoing(world, damage));
     }
   }
 }
@@ -78,8 +99,11 @@ export function aoeHit(world: CombatWorld, x: number, y: number, radius: number,
   for (const enemy of world.enemies) {
     if (!enemy.alive) continue;
     if (circlesOverlap(x, y, radius, enemy.x, enemy.y, enemy.radius)) {
-      addKill(world.player, hurtEnemy(enemy, damage));
+      addKill(world.player, hurtEnemy(enemy, outgoing(world, damage)));
     }
+  }
+  if (world.boss?.alive && circlesOverlap(x, y, radius, world.boss.x, world.boss.y, world.boss.radius)) {
+    hitBoss(world, outgoing(world, damage));
   }
 }
 
@@ -105,6 +129,11 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
   switch (ability.id) {
     case "rivet-shot":
       spawnProjectile(world, player.x, player.y, aim, 210, 16, 2, "#E6D7BE", 0.7);
+      if (player.exoticId === "exotic-revolver-heart") {
+        spawnProjectile(world, player.x, player.y, aim + 0.04, 240, 12, 3, "#FF7A1A", 0.8, true);
+        player.exoticProcs += 1;
+        world.bursts.push({ x: player.x, y: player.y, radius: 10, life: 0.12, maxLife: 0.12, color: "#FF7A1A" });
+      }
       player.cooldowns[0] = ability.cooldown;
       return true;
     case "boost-dash": {
@@ -143,6 +172,11 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
       return true;
     case "siege-round":
       spawnProjectile(world, player.x, player.y, aim, 170, 30, 3, "#FF7A1A", 0.85);
+      if (player.exoticId === "exotic-revolver-heart") {
+        spawnProjectile(world, player.x, player.y, aim + 0.05, 210, 16, 3, "#FFD27A", 0.9, true);
+        player.exoticProcs += 1;
+        world.bursts.push({ x: player.x, y: player.y, radius: 12, life: 0.12, maxLife: 0.12, color: "#FFD27A" });
+      }
       player.cooldowns[0] = ability.cooldown;
       return true;
     case "thruster-charge":
@@ -181,6 +215,13 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
         maxLife: 0.08,
         color: "#6FD3F5",
       });
+      if (player.exoticId === "exotic-catalyst-twin") {
+        const px = player.x + dir.x * 28;
+        const py = player.y + dir.y * 28;
+        aoeHit(world, px, py, 16, 14 * dt);
+        player.exoticProcs += 1;
+        world.bursts.push({ x: px, y: py, radius: 16, life: 0.16, maxLife: 0.16, color: "#F2E6D0" });
+      }
       return true;
     }
     case "fire-jet": {
@@ -197,6 +238,13 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
         maxLife: 0.08,
         color: "#FF7A1A",
       });
+      if (player.exoticId === "exotic-catalyst-twin") {
+        const px = player.x + dir.x * 28;
+        const py = player.y + dir.y * 28;
+        aoeHit(world, px, py, 16, 16 * dt);
+        player.exoticProcs += 1;
+        world.bursts.push({ x: px, y: py, radius: 16, life: 0.16, maxLife: 0.16, color: "#C9A227" });
+      }
       return true;
     }
     case "cryo-flask": {
@@ -230,9 +278,13 @@ export function activateAbility(world: CombatWorld, slot: number, dt: number, he
       for (const enemy of world.enemies) {
         if (!enemy.alive) continue;
         if (dist(player.x, player.y, enemy.x, enemy.y) <= 40) {
-          addKill(player, hurtEnemy(enemy, 10));
+          addKill(player, hurtEnemy(enemy, outgoing(world, 10)));
           hits += 1;
         }
+      }
+      if (world.boss?.alive && dist(player.x, player.y, world.boss.x, world.boss.y) <= 40 + world.boss.radius) {
+        hitBoss(world, outgoing(world, 10));
+        hits += 1;
       }
       player.cryo = Math.min(100, player.cryo + 18 + hits * 8);
       player.fire = Math.min(100, player.fire + 18 + hits * 8);
@@ -258,8 +310,15 @@ export function updateProjectiles(world: CombatWorld, dt: number, wallsHit: (x: 
     for (const enemy of world.enemies) {
       if (!enemy.alive || shot.hitIds.includes(enemy.id)) continue;
       if (circlesOverlap(shot.x, shot.y, shot.radius, enemy.x, enemy.y, enemy.radius)) {
-        addKill(world.player, hurtEnemy(enemy, shot.damage));
+        addKill(world.player, hurtEnemy(enemy, outgoing(world, shot.damage)));
         shot.hitIds.push(enemy.id);
+        if (!shot.pierce) shot.life = 0;
+      }
+    }
+    if (world.boss?.alive && !shot.hitIds.includes(world.boss.id)) {
+      if (circlesOverlap(shot.x, shot.y, shot.radius, world.boss.x, world.boss.y, world.boss.radius)) {
+        hitBoss(world, outgoing(world, shot.damage));
+        shot.hitIds.push(world.boss.id);
         if (!shot.pierce) shot.life = 0;
       }
     }
@@ -303,7 +362,7 @@ export function updateEnemies(
       enemy.attackCd = 0.85;
       if (player.invuln <= 0) {
         const raw = 9;
-        const mitigated = player.guard > 0 ? raw * 0.45 : raw;
+        const mitigated = (player.guard > 0 ? raw * 0.45 : raw) * (player.takenMul || 1);
         player.hp -= mitigated;
         if (player.hp <= 0) {
           player.hp = 0;
@@ -315,14 +374,16 @@ export function updateEnemies(
 }
 
 export function tickPlayerResources(player: PlayerState, dt: number): void {
+  const cooldownRate = player.cooldownRate || 1;
+  const resourceRate = player.resourceRate || 1;
   for (let i = 0; i < 6; i += 1) {
-    player.cooldowns[i] = Math.max(0, player.cooldowns[i] - dt);
+    player.cooldowns[i] = Math.max(0, player.cooldowns[i] - dt * cooldownRate);
   }
   player.invuln = Math.max(0, player.invuln - dt);
   player.guard = Math.max(0, player.guard - dt);
   if (player.classId === "chemist") {
-    player.cryo = Math.min(100, player.cryo + 5 * dt);
-    player.fire = Math.min(100, player.fire + 5 * dt);
+    player.cryo = Math.min(100, player.cryo + 5 * dt * resourceRate);
+    player.fire = Math.min(100, player.fire + 5 * dt * resourceRate);
   }
 }
 
@@ -346,6 +407,13 @@ export function createPlayer(classId: ClassId, x: number, y: number): PlayerStat
     guard: 0,
     spawnX: x,
     spawnY: y,
+    damageMul: 1,
+    moveMul: 1,
+    takenMul: 1,
+    cooldownRate: 1,
+    resourceRate: 1,
+    exoticId: null,
+    exoticProcs: 0,
   };
 }
 

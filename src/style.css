@@ -247,3 +247,187 @@ body {
   padding: 6px 10px;
   white-space: nowrap;
 }
+
+#hazard-status {
+  position: absolute;
+  top: 128px;
+  left: 12px;
+  display: grid;
+  gap: 6px;
+  width: 230px;
+}
+
+.hazard-badge {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  background: rgba(20, 18, 26, 0.86);
+  border: 2px solid var(--outline);
+  padding: 4px 6px;
+  font-size: 10px;
+}
+
+.hazard-icon {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  background: #2a2620;
+  border: 1px solid var(--bone);
+  color: var(--fire);
+  font-size: 9px;
+}
+
+.hazard-name {
+  color: var(--hud);
+}
+
+.hazard-meta {
+  color: #d8cbb3;
+  font-size: 9px;
+}
+
+#boss-bar {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  background: rgba(20, 18, 26, 0.86);
+  border: 2px solid var(--outline);
+  padding: 4px 8px;
+}
+
+.boss-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.boss-track {
+  margin-top: 4px;
+  height: 8px;
+  background: #2a1a1a;
+  border: 1px solid var(--outline);
+}
+
+#boss-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #d64545;
+}
+
+#loot-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  background: rgba(20, 18, 26, 0.9);
+  border: 2px solid var(--bone);
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#exotic-banner {
+  position: absolute;
+  top: 128px;
+  right: 12px;
+  background: rgba(20, 18, 26, 0.86);
+  border: 2px solid #e6c35c;
+  color: #e6c35c;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+#loadout-toggle,
+#reset-boss {
+  position: absolute;
+  pointer-events: auto;
+  font: inherit;
+  font-size: 11px;
+  color: var(--hud);
+  background: rgba(20, 18, 26, 0.9);
+  border: 2px solid var(--bone);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+#loadout-toggle {
+  left: 12px;
+  bottom: 82px;
+}
+
+#reset-boss {
+  right: 12px;
+  bottom: 82px;
+}
+
+#loadout-panel {
+  position: absolute;
+  top: 128px;
+  left: 12px;
+  width: 360px;
+  max-width: calc(100% - 24px);
+  max-height: 340px;
+  overflow: auto;
+  pointer-events: auto;
+  background: rgba(20, 18, 26, 0.94);
+  border: 2px solid var(--bone);
+  padding: 8px;
+}
+
+.loadout-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.loot-card {
+  border: 1px solid var(--outline);
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  font-size: 10px;
+}
+
+.loot-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loot-card ul {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+
+.loot-card button {
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.rarity-rare {
+  border-color: #4f8cff;
+}
+
+.rarity-legendary {
+  border-color: #b57bff;
+}
+
+.rarity-prototype-exotic {
+  border-color: #e6c35c;
+}
+
+#hazard-status[hidden],
+#boss-bar[hidden],
+#loot-toast[hidden],
+#loadout-panel[hidden],
+#reset-boss[hidden],
+#exotic-banner[hidden] {
+  display: none;
+}

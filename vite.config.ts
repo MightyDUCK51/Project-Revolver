@@ -10,7 +10,7 @@ function versionPlugin(): Plugin {
     const payload = {
       name: "Project Revolver",
       cut: "2026-12-22",
-      gate: 1,
+      gate: 2,
       sha,
       builtAt: new Date().toISOString(),
     };

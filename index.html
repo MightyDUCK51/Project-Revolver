@@ -22,6 +22,22 @@
             <div id="zone-label" data-testid="zone-label"></div>
             <div id="resource" data-testid="resource"></div>
           </div>
+          <div id="hazard-status" data-testid="hazard-status" hidden></div>
+          <div id="boss-bar" data-testid="boss-bar" hidden>
+            <div class="boss-label"><span id="boss-name" data-testid="boss-name">Vault Warden</span> <span id="boss-text" data-testid="boss-text">0 / 0</span></div>
+            <div class="boss-track"><span id="boss-fill"></span></div>
+          </div>
+          <div id="exotic-banner" data-testid="exotic-banner" hidden></div>
+          <div id="loot-toast" data-testid="loot-toast" hidden></div>
+          <button type="button" id="loadout-toggle" data-testid="loadout-toggle">Loadout [I]</button>
+          <button type="button" id="reset-boss" data-testid="reset-boss" hidden>Reset Boss</button>
+          <div id="loadout-panel" data-testid="loadout-panel" hidden>
+            <div class="loadout-head">
+              <strong>Loadout</strong>
+              <span>Equip drops to change combat stats</span>
+            </div>
+            <div id="loadout-list" data-testid="loadout-list"></div>
+          </div>
           <div class="ability-bar" data-testid="ability-bar">
             <div class="slot" id="slot-1" data-testid="ability-slot-1"><span class="slot-cd"></span><span class="slot-key">1</span><span class="slot-name"></span></div>
             <div class="slot" id="slot-2" data-testid="ability-slot-2"><span class="slot-cd"></span><span class="slot-key">2</span><span class="slot-name"></span></div>

@@ -1,4 +1,5 @@
 import { BUILD_SHA } from "../generated-sha";
+import { createBoss, updateBoss } from "./boss";
 import { abilitiesFor, CLASS_KITS, moveSpeedFor, radiusFor } from "./classes";
 import {
   activateAbility,
@@ -10,16 +11,29 @@ import {
   type CombatWorld,
 } from "./combat";
 import { hitsAnyWall, isOutOfBounds, moveWithCollision } from "./collision";
+import {
+  applyHazard,
+  clearHazards,
+  createHazardRuntime,
+  DECON_PAD,
+  HAZARD_ZONES,
+  tickHazards,
+  type HazardRuntime,
+} from "./hazards";
 import { Hud } from "./hud";
 import { Input } from "./input";
 import { beatAt, INTRO_BEATS, introDuration } from "./intro";
+import { addToInventory, createLoadout, equipItem, tickToast, unequipSlot } from "./loadout";
+import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
 import { angleTo, dist } from "./math";
 import { VIEW_H, VIEW_W } from "./palette";
 import {
+  drawBoss,
   drawBursts,
   drawEnemies,
   drawIntro,
+  drawLoot,
   drawPlayer,
   drawProjectiles,
   drawReticle,
@@ -29,7 +43,21 @@ import {
   worldToScreen,
   type Camera,
 } from "./render";
-import type { ClassId, DebugState, EnemyState, PlayerState, SceneId, ZoneMap } from "./types";
+import { readQuerySeed } from "./rng";
+import { applyDerivedStats, computeDerivedStats } from "./stats";
+import type {
+  BossState,
+  ClassId,
+  DebugState,
+  DerivedStats,
+  EnemyState,
+  HazardId,
+  LootDrop,
+  LootSlot,
+  PlayerState,
+  SceneId,
+  ZoneMap,
+} from "./types";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -51,6 +79,14 @@ export class Game {
   private abilityLatch = new Set<number>();
   private zoneReturn: { x: number; y: number } | null = null;
   private basinEnemies: EnemyState[] = [];
+  private hazards: HazardRuntime = createHazardRuntime();
+  private loadout = createLoadout();
+  private boss: BossState | null = null;
+  private lootDrops: LootDrop[] = [];
+  private seed: string;
+  private bossKills = 0;
+  private derived: DerivedStats | null = null;
+  private lootSerial = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -60,6 +96,7 @@ export class Game {
     this.ctx.imageSmoothingEnabled = false;
     this.input = new Input(canvas);
     this.hud = new Hud();
+    this.seed = readQuerySeed(window.location.search) ?? `live-${Date.now()}`;
     const metaSha = document.querySelector('meta[name="revolver-sha"]')?.getAttribute("content");
     if (metaSha && metaSha !== "dev" && metaSha !== "unknown") this.sha = metaSha;
     this.hud.setSha(this.sha);
@@ -81,6 +118,12 @@ export class Game {
   private bindUi(): void {
     document.getElementById("select-chassis")?.addEventListener("click", () => this.selectClass("chassis-shifter"));
     document.getElementById("select-chemist")?.addEventListener("click", () => this.selectClass("chemist"));
+    this.hud.onToggleLoadout = () => {
+      this.loadout.open = !this.loadout.open;
+    };
+    this.hud.onResetBoss = () => this.resetBossFight();
+    this.hud.onEquip = (id) => this.equipLoot(id);
+    this.hud.onUnequip = (slot) => this.unequipLoot(slot);
   }
 
   private installErrorHooks(): void {
@@ -126,7 +169,13 @@ export class Game {
     if (this.scene === "intro") this.updateIntro(dt);
     else if (this.scene === "selector") this.input.consumeClick();
     else if (this.scene === "basin" || this.scene === "dungeon") this.updatePlay(dt);
-    this.hud.sync(this.scene, this.player, this.map?.name ?? null);
+    this.hud.sync(this.scene, this.player, this.map?.name ?? null, {
+      hazards: this.hazards.statuses,
+      boss: this.boss,
+      loadout: this.loadout,
+      derived: this.derived,
+      canResetBoss: this.scene === "dungeon" && Boolean(this.boss && !this.boss.alive),
+    });
   }
 
   private updateIntro(dt: number): void {
@@ -154,9 +203,16 @@ export class Game {
       enemies: this.basinEnemies,
       projectiles: [],
       bursts: [],
+      boss: null,
     };
     this.dungeonEntered = false;
+    this.hazards = createHazardRuntime();
+    this.loadout = createLoadout();
+    this.boss = null;
+    this.lootDrops = [];
+    this.bossKills = 0;
     this.scene = "basin";
+    this.refreshStats();
     this.camera = followCamera(this.player, this.map);
   }
 
@@ -166,17 +222,22 @@ export class Game {
     const world = this.world;
     if (!player || !map || !world) return;
 
+    if (this.input.consumeLoadoutToggle()) this.loadout.open = !this.loadout.open;
+    tickToast(this.loadout, dt);
+
     if (!player.alive) {
       this.respawn();
       return;
     }
+
+    this.refreshStats();
 
     const mouse = this.input.canvasPoint();
     const worldMouse = { x: mouse.x + this.camera.x, y: mouse.y + this.camera.y };
     player.aimAngle = angleTo(player.x, player.y, worldMouse.x, worldMouse.y);
 
     const axis = this.input.axis();
-    const speed = moveSpeedFor(player.classId, player.form);
+    const speed = moveSpeedFor(player.classId, player.form) * player.moveMul;
     const size = worldSize(map);
     const moved = moveWithCollision(
       player.x,
@@ -210,11 +271,17 @@ export class Game {
 
     updateProjectiles(world, dt, (x, y, r) => hitsAnyWall(x, y, r, map.walls));
     updateEnemies(world, dt, (enemy, dx, dy) => this.moveEnemy(enemy, dx, dy, map));
+    if (this.boss && world.boss) {
+      updateBoss(this.boss, player, dt, world.bursts, (dx, dy) => this.moveBoss(dx, dy, map));
+      if (!this.boss.alive && this.lootDrops.length === 0) this.spawnBossLoot();
+    }
 
     world.bursts = world.bursts
       .map((burst) => ({ ...burst, life: burst.life - dt }))
       .filter((burst) => burst.life > 0);
 
+    tickHazards(this.hazards, player, dt, this.scene === "basin" || this.scene === "dungeon" ? this.scene : null);
+    this.collectLoot();
     this.tryPortals();
     this.camera = followCamera(player, map);
 
@@ -259,6 +326,14 @@ export class Game {
     enemy.y = next.y;
   }
 
+  private moveBoss(dx: number, dy: number, map: ZoneMap): void {
+    if (!this.boss) return;
+    const size = worldSize(map);
+    const next = moveWithCollision(this.boss.x, this.boss.y, dx, dy, this.boss.radius, map.walls, size.w, size.h);
+    this.boss.x = next.x;
+    this.boss.y = next.y;
+  }
+
   private tryPortals(): void {
     const player = this.player;
     const map = this.map;
@@ -279,15 +354,54 @@ export class Game {
     this.player.y = MINI_DUNGEON.playerSpawn.y;
     this.player.spawnX = MINI_DUNGEON.playerSpawn.x;
     this.player.spawnY = MINI_DUNGEON.playerSpawn.y;
+    this.resetBossFight();
+    this.scene = "dungeon";
+    this.dungeonEntered = true;
+    this.camera = followCamera(this.player, this.map);
+  }
+
+  private resetBossFight(): void {
+    if (!this.player || !this.map || this.map.id !== "dungeon") return;
+    const spawn = this.map.bossSpawn ?? { x: this.map.playerSpawn.x, y: this.map.playerSpawn.y - 64 };
+    this.boss = createBoss(spawn.x, spawn.y);
+    this.lootDrops = [];
     this.world = {
       player: this.player,
       enemies: [],
       projectiles: [],
       bursts: [],
+      boss: this.boss,
     };
-    this.scene = "dungeon";
-    this.dungeonEntered = true;
-    this.camera = followCamera(this.player, this.map);
+    this.player.x = this.map.playerSpawn.x;
+    this.player.y = this.map.playerSpawn.y;
+  }
+
+  private spawnBossLoot(): void {
+    if (!this.player || !this.boss) return;
+    this.bossKills += 1;
+    const items = rollBossDrops(this.seed, this.player.classId, this.bossKills, 3);
+    this.lootDrops = items.map((item, index) => {
+      this.lootSerial += 1;
+      return {
+        id: `ground-${this.lootSerial}`,
+        x: this.boss!.x + (index - 1) * 16,
+        y: this.boss!.y + 18,
+        item: { ...item, id: `${item.id}-k${this.bossKills}` },
+        collected: false,
+      };
+    });
+  }
+
+  private collectLoot(): void {
+    const player = this.player;
+    if (!player) return;
+    for (const drop of this.lootDrops) {
+      if (drop.collected) continue;
+      if (dist(player.x, player.y, drop.x, drop.y) <= 14) {
+        drop.collected = true;
+        addToInventory(this.loadout, drop.item);
+      }
+    }
   }
 
   private returnToBasin(): void {
@@ -303,7 +417,10 @@ export class Game {
       enemies: this.basinEnemies,
       projectiles: [],
       bursts: [],
+      boss: null,
     };
+    this.boss = null;
+    this.lootDrops = [];
     this.scene = "basin";
     this.camera = followCamera(this.player, this.map);
   }
@@ -311,13 +428,41 @@ export class Game {
   private respawn(): void {
     if (!this.player || !this.map) return;
     const kit = CLASS_KITS[this.player.classId];
-    this.player.hp = kit.maxHp;
+    this.player.hp = this.player.maxHp || kit.maxHp;
     this.player.alive = true;
     this.player.x = this.player.spawnX;
     this.player.y = this.player.spawnY;
     this.player.invuln = 1;
     this.player.cryo = 100;
     this.player.fire = 100;
+    clearHazards(this.hazards);
+  }
+
+  private refreshStats(): void {
+    if (!this.player) return;
+    this.derived = computeDerivedStats(this.player, this.loadout, this.hazards);
+    applyDerivedStats(this.player, this.derived);
+  }
+
+  private equipLoot(id: string): boolean {
+    if (!this.player) return false;
+    const ok = equipItem(this.loadout, id, this.player.classId);
+    this.refreshStats();
+    return ok;
+  }
+
+  private unequipLoot(slot: LootSlot): void {
+    unequipSlot(this.loadout, slot);
+    this.refreshStats();
+  }
+
+  private grantSampleLoot(): void {
+    if (!this.player) return;
+    const sampleSeed = readQuerySeed(window.location.search) ?? QA_LOOT_SEED;
+    const rolled = sampleTenDrops(sampleSeed, this.player.classId);
+    for (const item of rolled) addToInventory(this.loadout, item);
+    this.loadout.open = true;
+    this.refreshStats();
   }
 
   private draw(): void {
@@ -338,6 +483,8 @@ export class Game {
     drawZone(ctx, this.map, this.camera, this.time);
     drawBursts(ctx, this.world.bursts, this.camera);
     drawEnemies(ctx, this.world.enemies, this.camera);
+    if (this.boss) drawBoss(ctx, this.boss, this.camera);
+    drawLoot(ctx, this.lootDrops, this.camera, this.time);
     drawProjectiles(ctx, this.world.projectiles, this.camera);
     drawPlayer(ctx, this.player, this.camera);
     const mouse = this.input.canvasPoint();
@@ -348,8 +495,40 @@ export class Game {
     const api = {
       getState: (): DebugState => this.snapshot(),
       getCanvasBox: () => this.canvas.getBoundingClientRect(),
+      teleport: (x: number, y: number) => this.teleport(x, y),
+      applyHazard: (id: HazardId) => {
+        applyHazard(this.hazards, id);
+        this.refreshStats();
+      },
+      clearHazards: () => {
+        clearHazards(this.hazards);
+        this.refreshStats();
+      },
+      resetBoss: () => this.resetBossFight(),
+      sampleTenDrops: () => {
+        this.grantSampleLoot();
+        return this.loadout.inventory;
+      },
+      qaSeed: QA_LOOT_SEED,
+      equipItem: (id: string) => this.equipLoot(id),
+      unequipSlot: (slot: LootSlot) => this.unequipLoot(slot),
+      collectLoot: () => {
+        for (const drop of this.lootDrops) {
+          if (!drop.collected) {
+            drop.collected = true;
+            addToInventory(this.loadout, drop.item);
+          }
+        }
+      },
     };
     (window as unknown as { __REVOLVER__: typeof api }).__REVOLVER__ = api;
+  }
+
+  private teleport(x: number, y: number): void {
+    if (!this.player) return;
+    this.player.x = x;
+    this.player.y = y;
+    if (this.map) this.camera = followCamera(this.player, this.map);
   }
 
   private snapshot(): DebugState {
@@ -367,13 +546,14 @@ export class Game {
       : [];
 
     const portalPoint = this.scene === "dungeon" ? map?.exit : map?.portal;
+    const zone = this.scene === "basin" || this.scene === "dungeon" ? this.scene : null;
     return {
       scene: this.scene,
       introBeat: beatAt(this.introElapsed).index,
       introElapsed: this.introElapsed,
       classId: player?.classId ?? null,
       form: player?.form ?? null,
-      zone: this.scene === "basin" || this.scene === "dungeon" ? this.scene : null,
+      zone,
       player: player
         ? {
             x: player.x,
@@ -386,6 +566,14 @@ export class Game {
             kills: player.kills,
             screenX: worldToScreen(player.x, player.y, camera).x,
             screenY: worldToScreen(player.x, player.y, camera).y,
+            damageMul: player.damageMul,
+            moveMul: player.moveMul,
+            takenMul: player.takenMul,
+            cooldownRate: player.cooldownRate,
+            resourceRate: player.resourceRate,
+            exoticId: player.exoticId,
+            exoticProcs: player.exoticProcs,
+            projectileCount: this.world?.projectiles.length ?? 0,
           }
         : null,
       abilities,
@@ -411,6 +599,68 @@ export class Game {
       patrolKills: player?.kills ?? 0,
       sha: this.sha,
       errors: [...this.errors],
+      seed: this.seed,
+      hazards: HAZARD_ZONES.map((hazard) => {
+        const status = this.hazards.statuses.find((entry) => entry.id === hazard.id);
+        const screen = worldToScreen(hazard.x, hazard.y, camera);
+        return {
+          id: hazard.id,
+          name: hazard.name,
+          x: hazard.x,
+          y: hazard.y,
+          radius: hazard.radius,
+          screenX: screen.x,
+          screenY: screen.y,
+          active: Boolean(status),
+          remaining: status?.remaining ?? 0,
+          stacks: status?.stacks ?? 0,
+          inside: status?.inside ?? false,
+        };
+      }),
+      decon:
+        zone === "basin"
+          ? {
+              x: DECON_PAD.x,
+              y: DECON_PAD.y,
+              radius: DECON_PAD.radius,
+              screenX: worldToScreen(DECON_PAD.x, DECON_PAD.y, camera).x,
+              screenY: worldToScreen(DECON_PAD.x, DECON_PAD.y, camera).y,
+            }
+          : null,
+      boss: this.boss
+        ? {
+            id: this.boss.id,
+            name: this.boss.name,
+            x: this.boss.x,
+            y: this.boss.y,
+            hp: this.boss.hp,
+            maxHp: this.boss.maxHp,
+            alive: this.boss.alive,
+            screenX: worldToScreen(this.boss.x, this.boss.y, camera).x,
+            screenY: worldToScreen(this.boss.x, this.boss.y, camera).y,
+            telegraph: this.boss.telegraph,
+          }
+        : null,
+      lootDrops: this.lootDrops.map((drop) => ({
+        id: drop.id,
+        x: drop.x,
+        y: drop.y,
+        collected: drop.collected,
+        rarity: drop.item.rarity,
+        name: drop.item.name,
+        screenX: worldToScreen(drop.x, drop.y, camera).x,
+        screenY: worldToScreen(drop.x, drop.y, camera).y,
+      })),
+      inventory: this.loadout.inventory.map((item) => ({
+        ...item,
+        stats: { ...item.stats },
+        perks: item.perks.map((perk) => ({ ...perk })),
+      })),
+      equipped: { ...this.loadout.equipped },
+      loadoutOpen: this.loadout.open,
+      lootToast: this.loadout.toast,
+      bossKills: this.bossKills,
+      derived: this.derived,
     };
   }
 }

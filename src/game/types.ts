@@ -2,6 +2,10 @@ export type SceneId = "boot" | "intro" | "selector" | "basin" | "dungeon";
 export type ClassId = "chassis-shifter" | "chemist";
 export type FormId = "base" | "combat";
 export type TileKind = "ground" | "wall" | "water" | "portal" | "exit";
+export type HazardId = "stagnant-runoff" | "spore-mist" | "rust-blight" | "sepsis-surge";
+export type LootRarity = "rare" | "legendary" | "prototype-exotic";
+export type LootSlot = "weapon" | "armor" | "exotic";
+export type TelegraphKind = "slam" | "charge";
 
 export interface Vec2 {
   x: number;
@@ -52,6 +56,13 @@ export interface PlayerState {
   guard: number;
   spawnX: number;
   spawnY: number;
+  damageMul: number;
+  moveMul: number;
+  takenMul: number;
+  cooldownRate: number;
+  resourceRate: number;
+  exoticId: string | null;
+  exoticProcs: number;
 }
 
 export interface EnemyState {
@@ -104,6 +115,113 @@ export interface ZoneMap {
   portal: Vec2 | null;
   exit: Vec2 | null;
   enemySpawns: Vec2[][];
+  bossSpawn: Vec2 | null;
+}
+
+export interface HazardZone {
+  id: HazardId;
+  name: string;
+  x: number;
+  y: number;
+  radius: number;
+  linger: number;
+  icon: string;
+  color: string;
+  summary: string;
+}
+
+export interface HazardStatus {
+  id: HazardId;
+  name: string;
+  icon: string;
+  remaining: number;
+  stacks: number;
+  inside: boolean;
+}
+
+export interface LootPerk {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface LootStats {
+  power: number;
+  armor: number;
+  vitality: number;
+  speed: number;
+}
+
+export interface LootItem {
+  id: string;
+  name: string;
+  rarity: LootRarity;
+  slot: LootSlot;
+  classId: ClassId | null;
+  stats: LootStats;
+  perks: LootPerk[];
+  exotic: boolean;
+  effectId: string | null;
+}
+
+export interface LootDrop {
+  id: string;
+  x: number;
+  y: number;
+  item: LootItem;
+  collected: boolean;
+}
+
+export interface LoadoutState {
+  inventory: LootItem[];
+  equipped: Record<LootSlot, string | null>;
+  open: boolean;
+  toast: string | null;
+  toastTimer: number;
+}
+
+export interface Telegraph {
+  kind: TelegraphKind;
+  x: number;
+  y: number;
+  radius: number;
+  x2: number;
+  y2: number;
+  remaining: number;
+  duration: number;
+}
+
+export interface BossState {
+  id: number;
+  name: string;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  radius: number;
+  alive: boolean;
+  hitFlash: number;
+  attackCd: number;
+  attackIndex: number;
+  telegraph: Telegraph | null;
+  recover: number;
+  chargeVx: number;
+  chargeVy: number;
+}
+
+export interface DerivedStats {
+  damageMul: number;
+  moveMul: number;
+  takenMul: number;
+  cooldownRate: number;
+  resourceRate: number;
+  maxHp: number;
+  exoticId: string | null;
+  exoticName: string | null;
+  power: number;
+  armor: number;
+  vitality: number;
+  speed: number;
 }
 
 export interface DebugEnemy {
@@ -135,6 +253,14 @@ export interface DebugState {
     kills: number;
     screenX: number;
     screenY: number;
+    damageMul: number;
+    moveMul: number;
+    takenMul: number;
+    cooldownRate: number;
+    resourceRate: number;
+    exoticId: string | null;
+    exoticProcs: number;
+    projectileCount: number;
   } | null;
   abilities: Array<{ slot: number; id: string; name: string; cooldown: number; remaining: number }>;
   enemies: DebugEnemy[];
@@ -143,4 +269,47 @@ export interface DebugState {
   patrolKills: number;
   sha: string;
   errors: string[];
+  seed: string;
+  hazards: Array<{
+    id: HazardId;
+    name: string;
+    x: number;
+    y: number;
+    radius: number;
+    screenX: number;
+    screenY: number;
+    active: boolean;
+    remaining: number;
+    stacks: number;
+    inside: boolean;
+  }>;
+  decon: { x: number; y: number; screenX: number; screenY: number; radius: number } | null;
+  boss: {
+    id: number;
+    name: string;
+    x: number;
+    y: number;
+    hp: number;
+    maxHp: number;
+    alive: boolean;
+    screenX: number;
+    screenY: number;
+    telegraph: Telegraph | null;
+  } | null;
+  lootDrops: Array<{
+    id: string;
+    x: number;
+    y: number;
+    collected: boolean;
+    rarity: LootRarity;
+    name: string;
+    screenX: number;
+    screenY: number;
+  }>;
+  inventory: LootItem[];
+  equipped: Record<LootSlot, string | null>;
+  loadoutOpen: boolean;
+  lootToast: string | null;
+  bossKills: number;
+  derived: DerivedStats | null;
 }

@@ -87,6 +87,7 @@ async function fromGitHub() {
   const repo = process.env.GITHUB_REPOSITORY || "MightyDUCK51/Project-Revolver";
   const stamp = Date.now();
   const urls = [
+    `https://api.github.com/repos/${repo}/commits/main?sha=${stamp}`,
     `https://api.github.com/repos/${repo}/pulls/1?sha=${stamp}`,
     `https://api.github.com/repos/${repo}/commits/cursor/gate1-playable-loop-3967?sha=${stamp}`,
   ];
