@@ -110,19 +110,25 @@ export class Hud {
 
     if (!player || !inPlay) return;
 
-    const hpPct = Math.max(0, player.hp / player.maxHp);
+    const hpPct = Math.max(0, player.maxHp > 0 ? player.hp / player.maxHp : 0);
     this.hpFill.style.width = `${Math.round(hpPct * 100)}%`;
     this.hpText.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+    this.hpText.dataset.hp = String(player.hp);
+    this.hpText.dataset.maxHp = String(player.maxHp);
 
     if (player.classId === "chassis-shifter") {
       const formLabel = player.form === "combat" ? "COMBAT FRAME" : "BASE CHASSIS";
       this.resource.innerHTML = `<div class="form-pill" data-testid="form-indicator">${formLabel}</div>`;
+      this.resource.dataset.resource = player.form;
     } else {
+      const cryo = Math.round(player.cryo);
+      const fire = Math.round(player.fire);
       this.resource.innerHTML = `
         <div class="tanks" data-testid="dual-tanks">
-          <div class="tank cryo"><span>CRYO</span><i style="width:${Math.round(player.cryo)}%"></i><b>${Math.round(player.cryo)}</b></div>
-          <div class="tank fire"><span>FIRE</span><i style="width:${Math.round(player.fire)}%"></i><b>${Math.round(player.fire)}</b></div>
+          <div class="tank cryo"><span>CRYO</span><i style="width:${cryo}%"></i><b data-testid="cryo-value">${cryo}</b></div>
+          <div class="tank fire"><span>FIRE</span><i style="width:${fire}%"></i><b data-testid="fire-value">${fire}</b></div>
         </div>`;
+      this.resource.dataset.resource = `${cryo}/${fire}`;
     }
 
     const abilities = abilitiesFor(player.classId, player.form);
@@ -132,14 +138,20 @@ export class Hud {
       slot.querySelector(".slot-key")!.textContent = String(ability.slot);
       slot.querySelector(".slot-name")!.textContent = ability.name;
       const cd = slot.querySelector(".slot-cd") as HTMLElement;
-      cd.style.height = remaining > 0 ? `${Math.min(100, (remaining / ability.cooldown) * 100)}%` : "0%";
+      const cdText = slot.querySelector(".slot-cd-text") as HTMLElement;
+      const cooling = remaining > 0.02;
+      cd.style.height = cooling ? `${Math.min(100, (remaining / Math.max(ability.cooldown, 0.001)) * 100)}%` : "0%";
+      cdText.textContent = cooling ? remaining.toFixed(1) : "";
       slot.dataset.ability = ability.id;
-      slot.classList.toggle("on-cd", remaining > 0.02);
+      slot.dataset.remaining = remaining.toFixed(2);
+      slot.classList.toggle("on-cd", cooling);
     });
 
     this.root.dataset.class = player.classId;
     this.root.dataset.form = player.form;
     this.root.dataset.kills = String(player.kills);
+    this.root.dataset.hp = String(Math.ceil(player.hp));
+    this.root.dataset.maxHp = String(player.maxHp);
 
     this.syncHazards(extras?.hazards ?? []);
     this.syncBoss(scene, extras?.boss ?? null, extras?.canResetBoss ?? false);
@@ -160,7 +172,7 @@ export class Hud {
     this.hazardList.innerHTML = hazards
       .map(
         (hazard) => `
-        <div class="hazard-badge" data-testid="hazard-${hazard.id}" data-hazard="${hazard.id}">
+        <div class="hazard-badge" data-testid="hazard-${hazard.id}" data-hazard="${hazard.id}" data-stacks="${hazard.stacks}" data-remaining="${hazard.remaining.toFixed(1)}" data-inside="${hazard.inside ? "1" : "0"}">
           <span class="hazard-icon">${hazard.icon}</span>
           <span class="hazard-name">${hazard.name}</span>
           <span class="hazard-meta">${hazard.stacks}x · ${hazard.remaining.toFixed(1)}s</span>
@@ -175,10 +187,12 @@ export class Hud {
     this.resetBossButton.hidden = !(scene === "dungeon" && canReset);
     if (!show || !boss) return;
     this.bossName.textContent = boss.name;
-    const pct = Math.max(0, boss.hp / boss.maxHp);
+    const pct = Math.max(0, boss.maxHp > 0 ? boss.hp / boss.maxHp : 0);
     this.bossFill.style.width = `${Math.round(pct * 100)}%`;
     this.bossText.textContent = `${Math.ceil(boss.hp)} / ${boss.maxHp}`;
     this.bossBar.dataset.alive = boss.alive ? "1" : "0";
+    this.bossBar.dataset.hp = String(boss.hp);
+    this.bossBar.dataset.maxHp = String(boss.maxHp);
   }
 
   private syncLoadout(player: PlayerState, loadout: LoadoutState | undefined, derived: DerivedStats | null): void {

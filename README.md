@@ -2,7 +2,7 @@
 
 Playable web build for the locked vertical-slice cut `2026-12-22`.
 
-This branch ships **Gate 2** on top of Gate 1: `AC-1` boot/intro through Clinic 9, `AC-2` Chassis-Shifter and Chemist, `AC-3` Salvage Basin combat and Pump-House 04 portal, `AC-4` contaminated-water hazards, `AC-5` repeatable Foreman Vex fight, and `AC-6` Rare / Legendary / prototype Exotic loot with a minimal loadout.
+This branch ships **Gate 3** on top of Gates 1 and 2: `AC-1` boot/intro through Clinic 9, `AC-2` Chassis-Shifter and Chemist, `AC-3` Salvage Basin combat and Pump-House 04 portal, `AC-4` contaminated-water hazards, `AC-5` repeatable Foreman Vex fight, `AC-6` Rare / Legendary / prototype Exotic loot with a minimal loadout, and `AC-7` live HUD accuracy plus clean death/respawn in Salvage Basin.
 
 ## Play
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports `gate: 2`.
+The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports `gate: 3`.
 
 Deterministic loot QA: open `/?seed=fx04-gate2`.
 
@@ -32,7 +32,7 @@ Deterministic loot QA: open `/?seed=fx04-gate2`.
 
 ## Scope fence
 
-Gate 2 does not include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, or death/respawn sign-off (`AC-7`).
+Gate 3 does not include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, art polish, or audio polish.
 
 ## Verify
 

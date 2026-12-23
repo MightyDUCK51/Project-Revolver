@@ -80,4 +80,19 @@ describe("FX-04 Pump-House 04 boss", () => {
     expect(reset.alive).toBe(true);
     expect(reset.telegraph).toBeNull();
   });
+
+  it("applies charge damage once per charge instead of every overlapping frame", () => {
+    const player = createPlayer("chemist", 80, 80);
+    player.invuln = 0;
+    const boss = createBoss(80, 80);
+    const bursts: BurstFx[] = [];
+    boss.chargeVx = 210;
+    boss.chargeVy = 0;
+    boss.recover = 0.42;
+    const hp = player.hp;
+    for (let i = 0; i < 12; i += 1) {
+      updateBoss(boss, player, 0.016, bursts, () => undefined);
+    }
+    expect(player.hp).toBe(hp - 18);
+  });
 });

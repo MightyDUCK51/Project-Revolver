@@ -211,6 +211,7 @@ export interface BossState {
   recover: number;
   chargeVx: number;
   chargeVy: number;
+  chargeHit: boolean;
 }
 
 export interface DerivedStats {
@@ -255,6 +256,7 @@ export interface DebugState {
     cryo: number;
     fire: number;
     kills: number;
+    alive: boolean;
     screenX: number;
     screenY: number;
     damageMul: number;
@@ -319,4 +321,6 @@ export interface DebugState {
   lootToast: string | null;
   bossKills: number;
   derived: DerivedStats | null;
+  deaths: number;
+  lastDeathCause: "hazard" | "boss" | "combat" | null;
 }

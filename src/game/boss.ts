@@ -22,6 +22,7 @@ export function createBoss(x: number, y: number): BossState {
     recover: 0,
     chargeVx: 0,
     chargeVy: 0,
+    chargeHit: false,
   };
 }
 
@@ -87,6 +88,7 @@ function resolveTelegraph(boss: BossState, player: PlayerState, bursts: BurstFx[
     boss.chargeVx = dir.x * 210;
     boss.chargeVy = dir.y * 210;
     boss.recover = 0.42;
+    boss.chargeHit = false;
     bursts.push({
       x: boss.x,
       y: boss.y,
@@ -124,12 +126,18 @@ export function updateBoss(
 
   if (boss.chargeVx !== 0 || boss.chargeVy !== 0) {
     moveBoss(boss.chargeVx * dt, boss.chargeVy * dt);
-    if (player.alive && dist(boss.x, boss.y, player.x, player.y) < boss.radius + player.radius + 4) {
+    if (
+      !boss.chargeHit &&
+      player.alive &&
+      dist(boss.x, boss.y, player.x, player.y) < boss.radius + player.radius + 4
+    ) {
       applyBossDamage(player, 18);
+      boss.chargeHit = true;
     }
     if (boss.recover <= 0) {
       boss.chargeVx = 0;
       boss.chargeVy = 0;
+      boss.chargeHit = false;
     }
     return;
   }
