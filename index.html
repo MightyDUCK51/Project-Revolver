@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="revolver-sha" content="dev" />
+    <meta name="revolver-cut" content="2026-12-22" />
+    <title>Project Revolver</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <canvas id="game" width="320" height="180" data-testid="game-canvas"></canvas>
+        <div id="hud" hidden data-testid="hud">
+          <div class="top-bar">
+            <div class="hp-wrap">
+              <div class="hp-label">HULL <span id="hp-text" data-testid="hp-text">0 / 0</span></div>
+              <div class="hp-track"><span id="hp-fill"></span></div>
+            </div>
+            <div id="zone-label" data-testid="zone-label"></div>
+            <div id="resource" data-testid="resource"></div>
+          </div>
+          <div class="ability-bar" data-testid="ability-bar">
+            <div class="slot" id="slot-1" data-testid="ability-slot-1"><span class="slot-cd"></span><span class="slot-key">1</span><span class="slot-name"></span></div>
+            <div class="slot" id="slot-2" data-testid="ability-slot-2"><span class="slot-cd"></span><span class="slot-key">2</span><span class="slot-name"></span></div>
+            <div class="slot" id="slot-3" data-testid="ability-slot-3"><span class="slot-cd"></span><span class="slot-key">3</span><span class="slot-name"></span></div>
+            <div class="slot" id="slot-4" data-testid="ability-slot-4"><span class="slot-cd"></span><span class="slot-key">4</span><span class="slot-name"></span></div>
+            <div class="slot" id="slot-5" data-testid="ability-slot-5"><span class="slot-cd"></span><span class="slot-key">5</span><span class="slot-name"></span></div>
+            <div class="slot" id="slot-6" data-testid="ability-slot-6"><span class="slot-cd"></span><span class="slot-key">6</span><span class="slot-name"></span></div>
+          </div>
+        </div>
+        <div id="selector" hidden data-testid="operating-table">
+          <div class="selector-cards">
+            <button class="class-card" id="select-chassis" data-testid="select-chassis-shifter">
+              <h2>Chassis-Shifter</h2>
+              <p>Base chassis plus a combat frame. Slot 5 shifts form and remaps the bar.</p>
+            </button>
+            <button class="class-card" id="select-chemist" data-testid="select-chemist">
+              <h2>Chemist</h2>
+              <p>Dual cryo and fire tanks. Spend one reagent to rebuild the other.</p>
+            </button>
+          </div>
+        </div>
+        <div id="intro-hint" hidden>Click or press Space to advance</div>
+        <div id="sha-label" data-testid="sha-label">SHA dev</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
