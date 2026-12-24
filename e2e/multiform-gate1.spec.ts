@@ -302,27 +302,38 @@ test("AC-3 Symbiont siphon damages enemies, restores HULL, and stays palette-loc
   await page.evaluate(() => {
     (window as unknown as { __REVOLVER__: { applyHazard: (id: string) => void } }).__REVOLVER__.applyHazard("spore-mist");
   });
-  await expect.poll(async () => (await state(page)).player!.hp).toBeLessThan((await state(page)).player!.maxHp);
+  await expect
+    .poll(async () => {
+      const snap = await state(page);
+      return Boolean(snap.player?.alive && snap.player.hp < snap.player.maxHp && snap.player.hp > 80);
+    })
+    .toBe(true);
   await page.evaluate(() => {
     (window as unknown as { __REVOLVER__: { clearHazards: () => void } }).__REVOLVER__.clearHazards();
   });
+  expect((await state(page)).form).toBe("symbiont");
+  expect((await state(page)).player!.alive).toBe(true);
 
   const patrol = (await state(page)).enemies.find((enemy) => enemy.alive);
   expect(patrol).toBeTruthy();
   await page.evaluate((pos) => {
-    (window as unknown as { __REVOLVER__: { teleport: (x: number, y: number) => void } }).__REVOLVER__.teleport(pos.x - 14, pos.y);
+    (window as unknown as { __REVOLVER__: { teleport: (x: number, y: number) => void } }).__REVOLVER__.teleport(pos.x - 22, pos.y);
   }, patrol!);
   const before = await state(page);
+  expect(before.form).toBe("symbiont");
+  expect(before.player!.alive).toBe(true);
+  expect(before.player!.hp).toBeLessThan(before.player!.maxHp);
   const enemyBefore = before.enemies.find((enemy) => enemy.id === patrol!.id)!;
   await aimAt(page, enemyBefore.screenX, enemyBefore.screenY);
   await fireSlot(page, 1, 90);
   await expect
     .poll(async () => (await state(page)).enemies.find((enemy) => enemy.id === patrol!.id)?.hp ?? 0)
     .toBeLessThan(enemyBefore.hp);
-  await expect.poll(async () => (await state(page)).player!.hp).toBeGreaterThan(before.player!.hp);
-  expect((await state(page)).player!.hp).toBeLessThanOrEqual((await state(page)).player!.maxHp);
-  expect((await state(page)).form).toBe("symbiont");
-  expect((await state(page)).player!.alive).toBe(true);
+  const afterSiphon = await state(page);
+  expect(afterSiphon.form).toBe("symbiont");
+  expect(afterSiphon.player!.alive).toBe(true);
+  expect(afterSiphon.player!.hp).toBeGreaterThan(before.player!.hp);
+  expect(afterSiphon.player!.hp).toBeLessThanOrEqual(afterSiphon.player!.maxHp);
   await expect(page.getByTestId("form-indicator")).toHaveText("SYMBIONT POD");
 
   const symbiontFrame = await canvasOffPalette(page);
