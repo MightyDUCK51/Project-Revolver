@@ -2,7 +2,7 @@
 
 Playable web build for Visual Polish v1, locked cut `2026-12-23`.
 
-This branch ships **Gate 2** of Visual Polish v1 on top of Gate 1 and the merged Vertical Slice v1 (`2026-12-22`): `AC-3` locked 39-color palette, `AC-4` cleaned Chemist sprites, `AC-5` Chassis-Shifter and Foreman Vex cleaned sprites, and `AC-6` extruded placeholder tilesets for Salvage Basin, contaminated water, and Pump-House 04. Gameplay, combat, hazards, boss, loot, and respawn rules from cut `2026-12-22` are unchanged.
+This branch ships **Gate 3** of Visual Polish v1 on top of merged Gate 2 and the Vertical Slice v1 (`2026-12-22`): `AC-7` full regression that Cut `2026-12-22` gameplay (`AC-1`–`AC-7`) and Cut `2026-12-23` visual polish (`AC-1`–`AC-6`) pass together on the polished build. Gameplay, combat, hazards, boss, loot, and respawn rules from cut `2026-12-22` are unchanged.
 
 ## Play
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports name `Chamber-6`, cut `2026-12-23`, and `gate: 2`.
+The git commit SHA is written to `/version.json`, the `revolver-sha` meta tag, and the in-game SHA label. `version.json` reports name `Chamber-6`, cut `2026-12-23`, and `gate: 3`.
 
 Deterministic loot QA: open `/?seed=fx04-gate2`.
 
@@ -32,7 +32,7 @@ Deterministic loot QA: open `/?seed=fx04-gate2`.
 
 ## Scope fence
 
-Visual Polish Gate 2 does not add Mantis or Symbiont forms, invent missing Chemist west walk/death frames, add diagonal extras, change gameplay rules, or include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, or audio polish.
+Visual Polish Gate 3 does not add Mantis or Symbiont forms, invent missing Chemist west walk/death frames, add new patrol/VFX/HUD sprites, name The Long Watch, change gameplay rules, or include other classes, multiplayer, extra zones, infusion/crafting/vendors, cloud saves, or audio polish.
 
 ## Verify
 

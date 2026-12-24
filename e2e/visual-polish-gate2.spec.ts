@@ -281,6 +281,10 @@ test("AC-6 extruded tilesets render without changing collision or hazard geometr
   await skipIntro(page);
   await page.getByTestId("select-chassis-shifter").click();
   await expect.poll(async () => (await state(page)).scene).toBe("basin");
+  await expect.poll(async () => (await state(page)).visual.assetsReady).toBe(true);
+  await expect
+    .poll(async () => (await state(page)).visual.tiles.some((tile) => tile.atlas === "salvage_basin"))
+    .toBe(true);
   const basin = await state(page);
   expect(basin.visual.collision?.portal).toEqual({ x: 504, y: 360 });
   expect(basin.visual.collision?.hazards).toEqual([
@@ -311,6 +315,9 @@ test("AC-6 extruded tilesets render without changing collision or hazard geometr
     api.teleport(portal.x, portal.y);
   });
   await expect.poll(async () => (await state(page)).scene).toBe("dungeon");
+  await expect
+    .poll(async () => (await state(page)).visual.tiles.some((tile) => tile.atlas === "pumphouse_04"))
+    .toBe(true);
   const dungeon = await state(page);
   expect(dungeon.visual.collision?.exit).toEqual({ x: 56, y: 200 });
   expect(dungeon.visual.tiles.every((tile) => tile.atlas === "pumphouse_04")).toBe(true);
@@ -320,7 +327,7 @@ test("AC-6 extruded tilesets render without changing collision or hazard geometr
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
   expect(payload.cut).toBe("2026-12-23");
-  expect(payload.gate).toBe(2);
+  expect(payload.gate).toBe(3);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 
   expect(errors, errors.join("\n")).toEqual([]);

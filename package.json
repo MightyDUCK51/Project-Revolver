@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Chamber-6 Visual Polish v1 — Gate 2 playable web build (cut 2026-12-23)",
+  "description": "Chamber-6 Visual Polish v1 — Gate 3 playable web build (cut 2026-12-23)",
   "scripts": {
     "dev": "node scripts/write-version.mjs && vite",
     "typecheck": "tsc --noEmit",
