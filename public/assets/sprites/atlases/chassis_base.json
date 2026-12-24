@@ -1,0 +1,301 @@
+{
+  "image": "sprites/atlases/chassis_base.png",
+  "frames": {
+    "sprites/chassis_base/attack/chassis_base_attack_e_01.png": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_e_02.png": {
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_e_03.png": {
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_e_04.png": {
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_e_05.png": {
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_n_01.png": {
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_n_02.png": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_n_03.png": {
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_n_04.png": {
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_n_05.png": {
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_s_01.png": {
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_s_02.png": {
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_s_03.png": {
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_s_04.png": {
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_s_05.png": {
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_w_01.png": {
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_w_02.png": {
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_w_03.png": {
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_w_04.png": {
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/attack/chassis_base_attack_w_05.png": {
+      "x": 160,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_e_01.png": {
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_e_02.png": {
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_e_03.png": {
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_n_01.png": {
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_n_02.png": {
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_n_03.png": {
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_s_01.png": {
+      "x": 160,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_s_02.png": {
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_s_03.png": {
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_w_01.png": {
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_w_02.png": {
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/hit/chassis_base_hit_w_03.png": {
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_e_01.png": {
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_e_02.png": {
+      "x": 160,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_e_03.png": {
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_e_04.png": {
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_n_01.png": {
+      "x": 32,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_n_02.png": {
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_n_03.png": {
+      "x": 96,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_n_04.png": {
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_s_01.png": {
+      "x": 160,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_s_02.png": {
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_s_03.png": {
+      "x": 0,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_s_04.png": {
+      "x": 32,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_w_01.png": {
+      "x": 64,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_w_02.png": {
+      "x": 96,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_w_03.png": {
+      "x": 128,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chassis_base/idle/chassis_base_idle_w_04.png": {
+      "x": 160,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    }
+  },
+  "meta": {
+    "image": "sprites/atlases/chassis_base.png",
+    "frames": 48,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "cols": 7,
+    "rows": 7
+  }
+}

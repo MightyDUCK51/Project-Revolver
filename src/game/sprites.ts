@@ -2,7 +2,7 @@ import type { Facing } from "./assets";
 import {
   chassisSpritePath,
   chemistSpritePath,
-  spriteImage,
+  spriteFrame,
   vexSpritePath,
 } from "./assets";
 import type { BossState, ClassId, FormId, PlayerState } from "./types";
@@ -218,13 +218,13 @@ export function drawSprite(
   cameraX: number,
   cameraY: number,
 ): { x: number; y: number } {
-  const image = spriteImage(pose.path);
+  const frame = spriteFrame(pose.path);
   const pivotScreenX = Math.round(worldX - cameraX);
   const pivotScreenY = Math.round(worldY - cameraY);
   const dx = pivotScreenX - pose.pivotX;
   const dy = pivotScreenY - pose.pivotY;
-  if (image) {
-    ctx.drawImage(image, dx, dy);
+  if (frame) {
+    ctx.drawImage(frame.image, frame.x, frame.y, frame.w, frame.h, dx, dy, frame.w, frame.h);
   }
   return { x: pivotScreenX, y: pivotScreenY };
 }
