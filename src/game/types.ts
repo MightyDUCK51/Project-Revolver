@@ -1,6 +1,6 @@
 export type SceneId = "boot" | "intro" | "selector" | "basin" | "dungeon";
 export type ClassId = "chassis-shifter" | "chemist";
-export type FormId = "base" | "combat";
+export type FormId = "base" | "combat" | "mantis" | "symbiont";
 export type TileKind = "ground" | "wall" | "water" | "portal" | "exit";
 export type HazardId = "stagnant-runoff" | "spore-mist" | "rust-blight" | "sepsis-surge";
 export type LootRarity = "rare" | "legendary" | "prototype-exotic";
@@ -368,6 +368,8 @@ export interface DebugState {
       chemist: Record<string, string[]>;
       chassis_base: Record<string, string[]>;
       bulwark: Record<string, string[]>;
+      mantis: Record<string, string[]>;
+      symbiont: Record<string, string[]>;
       foreman_vex: Record<string, string[]>;
     };
   };

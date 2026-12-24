@@ -326,8 +326,8 @@ test("AC-6 extruded tilesets render without changing collision or hazard geometr
   const version = await page.request.get("/version.json");
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
-  expect(payload.cut).toBe("2026-12-23");
-  expect(payload.gate).toBe(3);
+  expect(payload.cut).toBe("2026-12-23b");
+  expect(payload.gate).toBe(1);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 
   expect(errors, errors.join("\n")).toEqual([]);

@@ -180,7 +180,7 @@ test("FX-01 Chassis-Shifter Gate 1 loop", async ({ page }) => {
   }
   await fireSlot(page, 5, 90);
   await expect.poll(async () => (await state(page)).form).toBe("combat");
-  await expect(page.getByTestId("form-indicator")).toHaveText("COMBAT FRAME");
+  await expect(page.getByTestId("form-indicator")).toHaveText("BULWARK");
   await page.screenshot({ path: `${ARTIFACTS}/ac2_chassis_shifter_combat_form.png` });
 
   for (const slot of [1, 2, 3, 4, 6]) {

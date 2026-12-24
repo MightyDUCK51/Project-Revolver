@@ -134,11 +134,11 @@ export function chemistPose(player: PlayerState, clock: AnimClock): SpritePose {
 
 export function chassisPose(player: PlayerState, clock: AnimClock): SpritePose {
   const form: FormId = player.form;
-  const combat = form === "combat";
-  const width = combat ? 48 : 32;
-  const height = combat ? 48 : 32;
-  const pivotX = combat ? 24 : 16;
-  const pivotY = combat ? 42 : 28;
+  const size = classSpriteSize(player.classId, form);
+  const width = size.w;
+  const height = size.h;
+  const pivotX = size.pivotX;
+  const pivotY = size.pivotY;
   const facing = clock.facing;
   let anim: "idle" | "attack" | "hit" = "idle";
   let frames = 4;
@@ -233,6 +233,8 @@ export function spriteCatalog(): {
   chemist: Record<string, string[]>;
   chassis_base: Record<string, string[]>;
   bulwark: Record<string, string[]>;
+  mantis: Record<string, string[]>;
+  symbiont: Record<string, string[]>;
   foreman_vex: Record<string, string[]>;
 } {
   const facings: Facing[] = ["n", "s", "e", "w"];
@@ -271,11 +273,18 @@ export function spriteCatalog(): {
     }
     for (let i = 1; i <= 3; i += 1) vex.hit!.push(vexSpritePath("hit", facing, i));
   }
-  return { chemist, chassis_base: pack("base"), bulwark: pack("combat"), foreman_vex: vex };
+  return {
+    chemist,
+    chassis_base: pack("base"),
+    bulwark: pack("combat"),
+    mantis: pack("mantis"),
+    symbiont: pack("symbiont"),
+    foreman_vex: vex,
+  };
 }
 
 export function classSpriteSize(classId: ClassId, form: FormId): { w: number; h: number; pivotX: number; pivotY: number } {
   if (classId === "chemist") return { w: 32, h: 32, pivotX: 16, pivotY: 28 };
-  if (form === "combat") return { w: 48, h: 48, pivotX: 24, pivotY: 42 };
+  if (form === "combat" || form === "mantis") return { w: 48, h: 48, pivotX: 24, pivotY: 42 };
   return { w: 32, h: 32, pivotX: 16, pivotY: 28 };
 }

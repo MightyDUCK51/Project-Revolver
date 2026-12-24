@@ -75,7 +75,7 @@ function chemistPaths(): string[] {
   return paths;
 }
 
-function chassisPaths(kind: "chassis_base" | "bulwark"): string[] {
+function chassisPaths(kind: "chassis_base" | "bulwark" | "mantis" | "symbiont"): string[] {
   const paths: string[] = [];
   const counts = { idle: 4, attack: 5, hit: 3 } as const;
   for (const facing of ["n", "s", "e", "w"] as const) {
@@ -87,6 +87,13 @@ function chassisPaths(kind: "chassis_base" | "bulwark"): string[] {
     }
   }
   return paths;
+}
+
+export function formSpriteKind(form: "base" | "combat" | "mantis" | "symbiont"): "chassis_base" | "bulwark" | "mantis" | "symbiont" {
+  if (form === "combat") return "bulwark";
+  if (form === "mantis") return "mantis";
+  if (form === "symbiont") return "symbiont";
+  return "chassis_base";
 }
 
 function vexPaths(): string[] {
@@ -126,7 +133,14 @@ export async function loadVisualAssets(): Promise<VisualAssets> {
       throw new Error(`Locked palette must contain 39 colors, found ${paletteHex.length}`);
     }
 
-    const spritePaths = [...chemistPaths(), ...chassisPaths("chassis_base"), ...chassisPaths("bulwark"), ...vexPaths()];
+    const spritePaths = [
+      ...chemistPaths(),
+      ...chassisPaths("chassis_base"),
+      ...chassisPaths("bulwark"),
+      ...chassisPaths("mantis"),
+      ...chassisPaths("symbiont"),
+      ...vexPaths(),
+    ];
     const images = new Map<string, HTMLImageElement>();
     await Promise.all(
       spritePaths.map(async (path) => {
@@ -179,12 +193,12 @@ export function chemistSpritePath(
 }
 
 export function chassisSpritePath(
-  form: "base" | "combat",
+  form: "base" | "combat" | "mantis" | "symbiont",
   anim: "idle" | "attack" | "hit",
   facing: Facing,
   frame: number,
 ): string {
-  const kind = form === "combat" ? "bulwark" : "chassis_base";
+  const kind = formSpriteKind(form);
   const index = String(frame).padStart(2, "0");
   return `sprites/${kind}/${anim}/${kind}_${anim}_${facing}_${index}.png`;
 }

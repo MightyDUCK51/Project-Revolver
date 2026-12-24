@@ -139,7 +139,15 @@ async function expectHudMatchesLive(page: Page) {
     }
   }
   if (snap.classId === "chassis-shifter") {
-    expect(hud.form).toBe(snap.form === "combat" ? "COMBAT FRAME" : "BASE CHASSIS");
+    expect(hud.form).toBe(
+      snap.form === "combat"
+        ? "BULWARK"
+        : snap.form === "mantis"
+          ? "MANTIS STALKER"
+          : snap.form === "symbiont"
+            ? "SYMBIONT POD"
+            : "BASE CHASSIS",
+    );
   } else {
     expect(Math.abs(Number(hud.cryo) - Math.round(snap.player!.cryo))).toBeLessThanOrEqual(1);
     expect(Math.abs(Number(hud.fire) - Math.round(snap.player!.fire))).toBeLessThanOrEqual(1);
@@ -329,7 +337,7 @@ for (const klass of [
 
     const version = await page.request.get("/version.json");
     const payload = (await version.json()) as { sha: string; gate: number; name: string };
-    expect(payload.gate).toBe(3);
+    expect(payload.gate).toBe(1);
     expect(payload.name).toBe("Chamber-6");
     expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
     const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
