@@ -321,6 +321,9 @@ test("AC-3 Symbiont siphon damages enemies, restores HULL, and stays palette-loc
     .toBeLessThan(enemyBefore.hp);
   await expect.poll(async () => (await state(page)).player!.hp).toBeGreaterThan(before.player!.hp);
   expect((await state(page)).player!.hp).toBeLessThanOrEqual((await state(page)).player!.maxHp);
+  expect((await state(page)).form).toBe("symbiont");
+  expect((await state(page)).player!.alive).toBe(true);
+  await expect(page.getByTestId("form-indicator")).toHaveText("SYMBIONT POD");
 
   const symbiontFrame = await canvasOffPalette(page);
   expect(symbiontFrame.width).toBe(320);
