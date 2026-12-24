@@ -326,4 +326,49 @@ export interface DebugState {
   derived: DerivedStats | null;
   deaths: number;
   lastDeathCause: "hazard" | "boss" | "combat" | null;
+  visual: {
+    assetsReady: boolean;
+    paletteSize: number;
+    playerSprite: {
+      path: string;
+      anim: string;
+      facing: string;
+      frame: number;
+      frames: number;
+      width: number;
+      height: number;
+      pivotX: number;
+      pivotY: number;
+      mirrored: boolean;
+      pivotScreenX: number;
+      pivotScreenY: number;
+    } | null;
+    bossSprite: {
+      path: string;
+      anim: string;
+      facing: string;
+      frame: number;
+      frames: number;
+      width: number;
+      height: number;
+      pivotX: number;
+      pivotY: number;
+      mirrored: boolean;
+      pivotScreenX: number;
+      pivotScreenY: number;
+    } | null;
+    tiles: Array<{ atlas: string; name: string; tx: number; ty: number; sx: number; sy: number }>;
+    collision: {
+      wallCount: number;
+      portal: { x: number; y: number } | null;
+      exit: { x: number; y: number } | null;
+      hazards: Array<{ id: string; x: number; y: number; radius: number }>;
+    } | null;
+    catalog: {
+      chemist: Record<string, string[]>;
+      chassis_base: Record<string, string[]>;
+      bulwark: Record<string, string[]>;
+      foreman_vex: Record<string, string[]>;
+    };
+  };
 }

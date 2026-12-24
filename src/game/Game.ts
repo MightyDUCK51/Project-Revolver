@@ -1,4 +1,5 @@
 import { BUILD_SHA } from "../generated-sha";
+import { getVisualAssets, loadVisualAssets, type Facing } from "./assets";
 import { integerCanvasScale } from "./display";
 import { createBoss, updateBoss } from "./boss";
 import { abilitiesFor, CLASS_KITS, moveSpeedFor, radiusFor } from "./classes";
@@ -30,7 +31,7 @@ import { QA_LOOT_SEED, rollBossDrops, sampleTenDrops } from "./loot";
 import { MINI_DUNGEON, SALVAGE_BASIN, worldSize } from "./maps";
 import { BASIN_COMMS, BOSS_BARKS, PATROL_OVERHEARD, VOSS_AFTER_PATROL } from "./narrative";
 import { angleTo, dist } from "./math";
-import { VIEW_H, VIEW_W } from "./palette";
+import { LOCKED_PALETTE_HEX, VIEW_H, VIEW_W } from "./palette";
 import {
   drawBoss,
   drawBursts,
@@ -42,11 +43,14 @@ import {
   drawReticle,
   drawSelectorBackdrop,
   drawZone,
+  finishCanvas,
   selectorBannerLines,
   followCamera,
   worldToScreen,
   type Camera,
 } from "./render";
+import { facingFromAngle, facingFromVector, spriteCatalog, type AnimClock, type SpritePose } from "./sprites";
+import { sampleVisibleTiles, type DrawnTile } from "./tiles";
 import { readQuerySeed } from "./rng";
 import { applyDerivedStats, computeDerivedStats } from "./stats";
 import type {
@@ -100,6 +104,32 @@ export class Game {
   private vossAfterPatrol = false;
   private deaths = 0;
   private lastDeathCause: "hazard" | "boss" | "combat" | null = null;
+  private playerClock: AnimClock = {
+    facing: "s",
+    moving: false,
+    attackTimer: 0,
+    hitTimer: 0,
+    deathTimer: 0,
+    cast: null,
+    time: 0,
+  };
+  private bossClock: AnimClock = {
+    facing: "s",
+    moving: false,
+    attackTimer: 0,
+    hitTimer: 0,
+    deathTimer: 0,
+    cast: null,
+    time: 0,
+  };
+  private bossFacing: Facing = "s";
+  private lastHp = 0;
+  private lastBossHp = 0;
+  private chemistDeathPending = false;
+  private playerPose: SpritePose | null = null;
+  private bossPose: SpritePose | null = null;
+  private visibleTiles: DrawnTile[] = [];
+  private assetsReady = false;
 
   constructor(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -123,11 +153,19 @@ export class Game {
     void this.loadVersion();
   }
 
-  start(): void {
-    this.scene = "intro";
+  async start(): Promise<void> {
+    this.scene = "boot";
     this.introElapsed = 0;
     this.last = performance.now();
     requestAnimationFrame((now) => this.frame(now));
+    try {
+      await loadVisualAssets();
+      this.assetsReady = true;
+    } catch (error) {
+      this.errors.push(error instanceof Error ? error.message : String(error));
+    }
+    this.scene = "intro";
+    this.last = performance.now();
   }
 
   private bindUi(): void {
@@ -242,6 +280,17 @@ export class Game {
     this.vossAfterPatrol = false;
     this.deaths = 0;
     this.lastDeathCause = null;
+    this.lastHp = this.player.hp;
+    this.chemistDeathPending = false;
+    this.playerClock = {
+      facing: "s",
+      moving: false,
+      attackTimer: 0,
+      hitTimer: 0,
+      deathTimer: 0,
+      cast: null,
+      time: 0,
+    };
     this.showComms(`${BASIN_COMMS.speaker}: ${BASIN_COMMS.line}`, 6);
     this.refreshStats();
     this.camera = followCamera(this.player, this.map);
@@ -258,7 +307,7 @@ export class Game {
     this.tickComms(dt);
 
     if (!player.alive) {
-      this.respawn();
+      this.handleDeath(dt);
       return;
     }
 
@@ -269,6 +318,7 @@ export class Game {
     player.aimAngle = angleTo(player.x, player.y, worldMouse.x, worldMouse.y);
 
     const axis = this.input.axis();
+    this.tickPlayerAnim(dt, axis);
     const speed = moveSpeedFor(player.classId, player.form) * player.moveMul;
     const size = worldSize(map);
     const moved = moveWithCollision(
@@ -307,6 +357,7 @@ export class Game {
     this.updateBasinStory();
     if (this.boss && world.boss) {
       updateBoss(this.boss, player, dt, world.bursts, (dx, dy) => this.moveBoss(dx, dy, map));
+      this.tickBossAnim(dt, player);
       this.updateBossBarks();
       if (!this.boss.alive && this.lootDrops.length === 0) this.spawnBossLoot();
     }
@@ -317,7 +368,7 @@ export class Game {
 
     tickHazards(this.hazards, player, dt, this.scene === "basin" || this.scene === "dungeon" ? this.scene : null);
     if (!player.alive) {
-      this.respawn();
+      this.handleDeath(0);
       return;
     }
     this.collectLoot();
@@ -404,6 +455,9 @@ export class Game {
     const spawn = this.map.bossSpawn ?? { x: this.map.playerSpawn.x, y: this.map.playerSpawn.y - 64 };
     const repeat = this.bossKills > 0 || this.bossBarkDeath;
     this.boss = createBoss(spawn.x, spawn.y);
+    this.lastBossHp = this.boss.hp;
+    this.bossClock.time = 0;
+    this.bossClock.hitTimer = 0;
     this.lootDrops = [];
     this.bossBarkStart = false;
     this.bossBarkHalf = false;
@@ -532,9 +586,31 @@ export class Game {
     return "combat";
   }
 
+  private handleDeath(dt: number): void {
+    const player = this.player;
+    if (!player) return;
+    if (player.classId !== "chemist") {
+      this.respawn();
+      return;
+    }
+    if (!this.chemistDeathPending) {
+      this.chemistDeathPending = true;
+      this.lastDeathCause = this.deathCause();
+      this.playerClock.deathTimer = 0;
+      this.playerClock.cast = null;
+      this.playerClock.moving = false;
+      this.playerClock.attackTimer = 0;
+    }
+    this.playerClock.deathTimer += dt;
+    this.playerClock.cast = null;
+    this.playerClock.moving = false;
+    if (this.playerClock.deathTimer >= 1.8) this.respawn();
+  }
+
   private respawn(): void {
     if (!this.player) return;
-    this.lastDeathCause = this.deathCause();
+    if (!this.chemistDeathPending) this.lastDeathCause = this.deathCause();
+    this.chemistDeathPending = false;
     this.deaths += 1;
 
     this.map = SALVAGE_BASIN;
@@ -569,7 +645,77 @@ export class Game {
     clearHazards(this.hazards);
     this.refreshStats();
     this.player.hp = this.player.maxHp || CLASS_KITS[this.player.classId].maxHp;
+    this.lastHp = this.player.hp;
+    this.playerClock.deathTimer = 0;
+    this.playerClock.hitTimer = 0;
+    this.playerClock.attackTimer = 0;
+    this.playerClock.cast = null;
     this.camera = followCamera(this.player, this.map);
+  }
+
+  private tickPlayerAnim(dt: number, axis: { x: number; y: number }): void {
+    const player = this.player;
+    if (!player) return;
+    this.playerClock.time += dt;
+    this.playerClock.attackTimer = Math.max(0, this.playerClock.attackTimer - dt);
+    this.playerClock.hitTimer = Math.max(0, this.playerClock.hitTimer - dt);
+    this.playerClock.moving = axis.x !== 0 || axis.y !== 0;
+    if (this.playerClock.moving) {
+      this.playerClock.facing = facingFromVector(axis.x, axis.y, this.playerClock.facing);
+    } else {
+      this.playerClock.facing = facingFromAngle(player.aimAngle, this.playerClock.facing);
+    }
+    if (!player.alive) {
+      this.playerClock.deathTimer += dt;
+      this.playerClock.cast = null;
+      return;
+    }
+    this.playerClock.deathTimer = 0;
+    if (player.hp < this.lastHp - 0.01) this.playerClock.hitTimer = 0.3;
+    this.lastHp = player.hp;
+    if (player.classId === "chemist") {
+      const cryoJet = (this.input.slotHeld(1) || this.input.mouseDown) && player.cryo > 0;
+      const fireJet = this.input.slotHeld(2) && player.fire > 0;
+      if (cryoJet) {
+        this.playerClock.cast = "cryo";
+        this.playerClock.attackTimer = 0.12;
+      } else if (fireJet) {
+        this.playerClock.cast = "thermite";
+        this.playerClock.attackTimer = 0.12;
+      } else if (this.input.slotHeld(3) && player.cryo >= 24) {
+        this.playerClock.cast = "cryo";
+        this.playerClock.attackTimer = 0.5;
+      } else if (this.input.slotHeld(4) && player.fire >= 24) {
+        this.playerClock.cast = "thermite";
+        this.playerClock.attackTimer = 0.5;
+      } else if (this.playerClock.attackTimer <= 0) {
+        this.playerClock.cast = null;
+      }
+    } else if (
+      this.input.slotHeld(1) ||
+      this.input.slotHeld(2) ||
+      this.input.slotHeld(3) ||
+      this.input.slotHeld(4) ||
+      this.input.slotHeld(6) ||
+      this.input.mouseDown
+    ) {
+      this.playerClock.attackTimer = Math.max(this.playerClock.attackTimer, 0.28);
+    }
+  }
+
+  private tickBossAnim(dt: number, player: PlayerState): void {
+    if (!this.boss) return;
+    this.bossClock.time += dt;
+    this.bossClock.hitTimer = Math.max(0, this.bossClock.hitTimer - dt);
+    this.bossClock.attackTimer = Math.max(0, this.bossClock.attackTimer - dt);
+    this.bossFacing = facingFromVector(player.x - this.boss.x, player.y - this.boss.y, this.bossFacing);
+    this.bossClock.facing = this.bossFacing;
+    if (this.boss.hp < this.lastBossHp - 0.01) this.bossClock.hitTimer = 0.3;
+    this.lastBossHp = this.boss.hp;
+    if (this.boss.telegraph?.kind === "slam") this.bossClock.cast = "thermite";
+    else if (this.boss.telegraph?.kind === "charge" || this.boss.chargeVx !== 0 || this.boss.chargeVy !== 0) {
+      this.bossClock.cast = "cryo";
+    } else this.bossClock.cast = null;
   }
 
   private refreshStats(): void {
@@ -615,14 +761,16 @@ export class Game {
     if (!this.player || !this.map || !this.world) return;
 
     drawZone(ctx, this.map, this.camera, this.time);
+    this.visibleTiles = sampleVisibleTiles(this.map, this.camera, this.time);
     drawBursts(ctx, this.world.bursts, this.camera);
     drawEnemies(ctx, this.world.enemies, this.camera);
-    if (this.boss) drawBoss(ctx, this.boss, this.camera);
+    this.bossPose = this.boss ? drawBoss(ctx, this.boss, this.camera, this.bossClock, this.bossFacing) : null;
     drawLoot(ctx, this.lootDrops, this.camera, this.time);
     drawProjectiles(ctx, this.world.projectiles, this.camera);
-    drawPlayer(ctx, this.player, this.camera);
+    this.playerPose = drawPlayer(ctx, this.player, this.camera, this.playerClock);
     const mouse = this.input.canvasPoint();
     drawReticle(ctx, mouse.x, mouse.y);
+    finishCanvas(ctx);
   }
 
   private exposeDebug(): void {
@@ -804,6 +952,57 @@ export class Game {
       derived: this.derived,
       deaths: this.deaths,
       lastDeathCause: this.lastDeathCause,
+      visual: {
+        assetsReady: this.assetsReady && Boolean(getVisualAssets()?.ready),
+        paletteSize: LOCKED_PALETTE_HEX.length,
+        playerSprite: this.playerPose
+          ? {
+              path: this.playerPose.path,
+              anim: this.playerPose.anim,
+              facing: this.playerPose.facing,
+              frame: this.playerPose.frame,
+              frames: this.playerPose.frames,
+              width: this.playerPose.width,
+              height: this.playerPose.height,
+              pivotX: this.playerPose.pivotX,
+              pivotY: this.playerPose.pivotY,
+              mirrored: this.playerPose.mirrored,
+              pivotScreenX: Math.round((player?.x ?? 0) - camera.x),
+              pivotScreenY: Math.round((player?.y ?? 0) - camera.y),
+            }
+          : null,
+        bossSprite: this.bossPose
+          ? {
+              path: this.bossPose.path,
+              anim: this.bossPose.anim,
+              facing: this.bossPose.facing,
+              frame: this.bossPose.frame,
+              frames: this.bossPose.frames,
+              width: this.bossPose.width,
+              height: this.bossPose.height,
+              pivotX: this.bossPose.pivotX,
+              pivotY: this.bossPose.pivotY,
+              mirrored: this.bossPose.mirrored,
+              pivotScreenX: Math.round((this.boss?.x ?? 0) - camera.x),
+              pivotScreenY: Math.round((this.boss?.y ?? 0) - camera.y),
+            }
+          : null,
+        tiles: this.visibleTiles,
+        collision: map
+          ? {
+              wallCount: map.walls.length,
+              portal: map.portal,
+              exit: map.exit,
+              hazards: HAZARD_ZONES.map((hazard) => ({
+                id: hazard.id,
+                x: hazard.x,
+                y: hazard.y,
+                radius: hazard.radius,
+              })),
+            }
+          : null,
+        catalog: spriteCatalog(),
+      },
     };
   }
 }

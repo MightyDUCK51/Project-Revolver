@@ -6,4 +6,4 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 }
 
 const game = new Game(canvas);
-game.start();
+void game.start();
