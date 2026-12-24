@@ -24,10 +24,35 @@ export interface LoadedAtlas {
   json: AtlasJson;
 }
 
+export interface SpriteAtlasFrame {
+  image: HTMLImageElement;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface SpriteAtlasJson {
+  image: string;
+  frames: Record<string, { x: number; y: number; w: number; h: number }>;
+  meta: {
+    image: string;
+    frames: number;
+    frameWidth: number;
+    frameHeight: number;
+    cols: number;
+    rows: number;
+  };
+}
+
+export const SPRITE_ATLAS_IDS = ["chemist", "chassis_base", "bulwark", "mantis", "symbiont", "foreman_vex"] as const;
+export type SpriteAtlasId = (typeof SPRITE_ATLAS_IDS)[number];
+
 export interface VisualAssets {
   ready: boolean;
   paletteHex: string[];
-  images: Map<string, HTMLImageElement>;
+  frames: Map<string, SpriteAtlasFrame>;
+  spriteAtlases: Record<SpriteAtlasId, { image: HTMLImageElement; json: SpriteAtlasJson }>;
   atlases: {
     salvage_basin: LoadedAtlas;
     pumphouse_04: LoadedAtlas;
@@ -52,55 +77,11 @@ async function loadJson<T>(src: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-function chemistPaths(): string[] {
-  const paths: string[] = [];
-  for (const facing of ["n", "s", "e", "w"] as const) {
-    paths.push(`sprites/chemist/idle/chemist_idle_${facing}_01.png`);
-  }
-  for (const facing of ["n", "s", "e"] as const) {
-    for (let i = 1; i <= 9; i += 1) {
-      const frame = String(i).padStart(2, "0");
-      paths.push(`sprites/chemist/walk/chemist_walk_${facing}_${frame}.png`);
-      paths.push(`sprites/chemist/death/chemist_death_${facing}_${frame}.png`);
-    }
-  }
-  for (const kind of ["cryo", "thermite"] as const) {
-    for (const facing of ["n", "s", "e", "w"] as const) {
-      for (let i = 1; i <= 5; i += 1) {
-        const frame = String(i).padStart(2, "0");
-        paths.push(`sprites/chemist/casts/chemist_cast_${kind}_${facing}_${frame}.png`);
-      }
-    }
-  }
-  return paths;
-}
-
-function chassisPaths(kind: "chassis_base" | "bulwark"): string[] {
-  const paths: string[] = [];
-  const counts = { idle: 4, attack: 5, hit: 3 } as const;
-  for (const facing of ["n", "s", "e", "w"] as const) {
-    for (const [anim, count] of Object.entries(counts) as Array<[keyof typeof counts, number]>) {
-      for (let i = 1; i <= count; i += 1) {
-        const frame = String(i).padStart(2, "0");
-        paths.push(`sprites/${kind}/${anim}/${kind}_${anim}_${facing}_${frame}.png`);
-      }
-    }
-  }
-  return paths;
-}
-
-function vexPaths(): string[] {
-  const paths: string[] = [];
-  const counts = { idle: 4, attack_hose: 5, attack_wrench: 5, hit: 3 } as const;
-  for (const facing of ["n", "s", "e", "w"] as const) {
-    for (const [anim, count] of Object.entries(counts) as Array<[keyof typeof counts, number]>) {
-      for (let i = 1; i <= count; i += 1) {
-        const frame = String(i).padStart(2, "0");
-        paths.push(`sprites/foreman_vex/${anim}/vex_${anim}_${facing}_${frame}.png`);
-      }
-    }
-  }
-  return paths;
+export function formSpriteKind(form: "base" | "combat" | "mantis" | "symbiont"): "chassis_base" | "bulwark" | "mantis" | "symbiont" {
+  if (form === "combat") return "bulwark";
+  if (form === "mantis") return "mantis";
+  if (form === "symbiont") return "symbiont";
+  return "chassis_base";
 }
 
 let loaded: VisualAssets | null = null;
@@ -126,11 +107,16 @@ export async function loadVisualAssets(): Promise<VisualAssets> {
       throw new Error(`Locked palette must contain 39 colors, found ${paletteHex.length}`);
     }
 
-    const spritePaths = [...chemistPaths(), ...chassisPaths("chassis_base"), ...chassisPaths("bulwark"), ...vexPaths()];
-    const images = new Map<string, HTMLImageElement>();
+    const frames = new Map<string, SpriteAtlasFrame>();
+    const spriteAtlases = {} as Record<SpriteAtlasId, { image: HTMLImageElement; json: SpriteAtlasJson }>;
     await Promise.all(
-      spritePaths.map(async (path) => {
-        images.set(path, await loadImage(`${ASSET_ROOT}/${path}`));
+      SPRITE_ATLAS_IDS.map(async (id) => {
+        const json = await loadJson<SpriteAtlasJson>(`${ASSET_ROOT}/sprites/atlases/${id}.json`);
+        const image = await loadImage(`${ASSET_ROOT}/sprites/atlases/${id}.png`);
+        spriteAtlases[id] = { image, json };
+        for (const [path, rect] of Object.entries(json.frames)) {
+          frames.set(path, { image, x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+        }
       }),
     );
 
@@ -143,7 +129,8 @@ export async function loadVisualAssets(): Promise<VisualAssets> {
     loaded = {
       ready: true,
       paletteHex,
-      images,
+      frames,
+      spriteAtlases,
       atlases: {
         salvage_basin: await loadAtlas("salvage_basin"),
         pumphouse_04: await loadAtlas("pumphouse_04"),
@@ -155,8 +142,8 @@ export async function loadVisualAssets(): Promise<VisualAssets> {
   return loading;
 }
 
-export function spriteImage(path: string): HTMLImageElement | null {
-  return loaded?.images.get(path) ?? null;
+export function spriteFrame(path: string): SpriteAtlasFrame | null {
+  return loaded?.frames.get(path) ?? null;
 }
 
 export function chemistSpritePath(
@@ -179,12 +166,12 @@ export function chemistSpritePath(
 }
 
 export function chassisSpritePath(
-  form: "base" | "combat",
+  form: "base" | "combat" | "mantis" | "symbiont",
   anim: "idle" | "attack" | "hit",
   facing: Facing,
   frame: number,
 ): string {
-  const kind = form === "combat" ? "bulwark" : "chassis_base";
+  const kind = formSpriteKind(form);
   const index = String(frame).padStart(2, "0");
   return `sprites/${kind}/${anim}/${kind}_${anim}_${facing}_${index}.png`;
 }

@@ -1,0 +1,601 @@
+{
+  "image": "sprites/atlases/chemist.png",
+  "frames": {
+    "sprites/chemist/casts/chemist_cast_cryo_e_01.png": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_e_02.png": {
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_e_03.png": {
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_e_04.png": {
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_e_05.png": {
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_n_01.png": {
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_n_02.png": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_n_03.png": {
+      "x": 224,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_n_04.png": {
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_n_05.png": {
+      "x": 288,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_s_01.png": {
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_s_02.png": {
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_s_03.png": {
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_s_04.png": {
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_s_05.png": {
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_w_01.png": {
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_w_02.png": {
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_w_03.png": {
+      "x": 224,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_w_04.png": {
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_cryo_w_05.png": {
+      "x": 288,
+      "y": 32,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_e_01.png": {
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_e_02.png": {
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_e_03.png": {
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_e_04.png": {
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_e_05.png": {
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_n_01.png": {
+      "x": 160,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_n_02.png": {
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_n_03.png": {
+      "x": 224,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_n_04.png": {
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_n_05.png": {
+      "x": 288,
+      "y": 64,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_s_01.png": {
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_s_02.png": {
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_s_03.png": {
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_s_04.png": {
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_s_05.png": {
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_w_01.png": {
+      "x": 160,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_w_02.png": {
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_w_03.png": {
+      "x": 224,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_w_04.png": {
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/casts/chemist_cast_thermite_w_05.png": {
+      "x": 288,
+      "y": 96,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_01.png": {
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_02.png": {
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_03.png": {
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_04.png": {
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_05.png": {
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_06.png": {
+      "x": 160,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_07.png": {
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_08.png": {
+      "x": 224,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_e_09.png": {
+      "x": 256,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_01.png": {
+      "x": 288,
+      "y": 128,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_02.png": {
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_03.png": {
+      "x": 32,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_04.png": {
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_05.png": {
+      "x": 96,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_06.png": {
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_07.png": {
+      "x": 160,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_08.png": {
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_n_09.png": {
+      "x": 224,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_01.png": {
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_02.png": {
+      "x": 288,
+      "y": 160,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_03.png": {
+      "x": 0,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_04.png": {
+      "x": 32,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_05.png": {
+      "x": 64,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_06.png": {
+      "x": 96,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_07.png": {
+      "x": 128,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_08.png": {
+      "x": 160,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/death/chemist_death_s_09.png": {
+      "x": 192,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/idle/chemist_idle_e_01.png": {
+      "x": 224,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/idle/chemist_idle_n_01.png": {
+      "x": 256,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/idle/chemist_idle_s_01.png": {
+      "x": 288,
+      "y": 192,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/idle/chemist_idle_w_01.png": {
+      "x": 0,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_01.png": {
+      "x": 32,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_02.png": {
+      "x": 64,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_03.png": {
+      "x": 96,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_04.png": {
+      "x": 128,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_05.png": {
+      "x": 160,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_06.png": {
+      "x": 192,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_07.png": {
+      "x": 224,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_08.png": {
+      "x": 256,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_e_09.png": {
+      "x": 288,
+      "y": 224,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_01.png": {
+      "x": 0,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_02.png": {
+      "x": 32,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_03.png": {
+      "x": 64,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_04.png": {
+      "x": 96,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_05.png": {
+      "x": 128,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_06.png": {
+      "x": 160,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_07.png": {
+      "x": 192,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_08.png": {
+      "x": 224,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_n_09.png": {
+      "x": 256,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_01.png": {
+      "x": 288,
+      "y": 256,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_02.png": {
+      "x": 0,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_03.png": {
+      "x": 32,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_04.png": {
+      "x": 64,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_05.png": {
+      "x": 96,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_06.png": {
+      "x": 128,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_07.png": {
+      "x": 160,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_08.png": {
+      "x": 192,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    },
+    "sprites/chemist/walk/chemist_walk_s_09.png": {
+      "x": 224,
+      "y": 288,
+      "w": 32,
+      "h": 32
+    }
+  },
+  "meta": {
+    "image": "sprites/atlases/chemist.png",
+    "frames": 98,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "cols": 10,
+    "rows": 10
+  }
+}

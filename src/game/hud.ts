@@ -1,4 +1,4 @@
-import { abilitiesFor, CLASS_KITS } from "./classes";
+import { abilitiesFor, CLASS_KITS, formLabel } from "./classes";
 import { equippedItems } from "./loadout";
 import type {
   BossState,
@@ -117,8 +117,7 @@ export class Hud {
     this.hpText.dataset.maxHp = String(player.maxHp);
 
     if (player.classId === "chassis-shifter") {
-      const formLabel = player.form === "combat" ? "COMBAT FRAME" : "BASE CHASSIS";
-      this.resource.innerHTML = `<div class="form-pill" data-testid="form-indicator">${formLabel}</div>`;
+      this.resource.innerHTML = `<div class="form-pill" data-testid="form-indicator">${formLabel(player.form)}</div>`;
       this.resource.dataset.resource = player.form;
     } else {
       const cryo = Math.round(player.cryo);

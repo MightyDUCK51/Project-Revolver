@@ -9,8 +9,8 @@ function versionPlugin(): Plugin {
     mkdirSync(dir, { recursive: true });
     const payload = {
       name: "Chamber-6",
-      cut: "2026-12-23",
-      gate: 3,
+      cut: "2026-12-23b",
+      gate: 1,
       sha,
       builtAt: new Date().toISOString(),
     };
@@ -36,7 +36,7 @@ function versionPlugin(): Plugin {
         )
         .replace(
           /<meta name="revolver-cut" content="[^"]*"\s*\/?>/,
-          `<meta name="revolver-cut" content="2026-12-23" />`,
+          `<meta name="revolver-cut" content="2026-12-23b" />`,
         );
     },
     closeBundle() {

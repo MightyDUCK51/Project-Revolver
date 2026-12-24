@@ -409,21 +409,21 @@ test.beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true });
 });
 
-test("AC-7 version.json reports Chamber-6 cut 2026-12-23 gate 3", async ({ page }) => {
+test("AC-7 version.json reports Chamber-6 cut 2026-12-23b gate 1", async ({ page }) => {
   const errors = attachErrorGuards(page);
   await page.goto("/");
   const version = await page.request.get("/version.json");
   expect(version.ok()).toBeTruthy();
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
-  expect(payload.cut).toBe("2026-12-23");
-  expect(payload.gate).toBe(3);
+  expect(payload.cut).toBe("2026-12-23b");
+  expect(payload.gate).toBe(1);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
   expect(payload.sha).not.toBe("unknown");
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
   expect(metaSha).toBe(payload.sha);
   const metaCut = await page.locator('meta[name="revolver-cut"]').getAttribute("content");
-  expect(metaCut).toBe("2026-12-23");
+  expect(metaCut).toBe("2026-12-23b");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -612,8 +612,8 @@ for (const klass of [
     const version = await page.request.get("/version.json");
     const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
     expect(payload.name).toBe("Chamber-6");
-    expect(payload.cut).toBe("2026-12-23");
-    expect(payload.gate).toBe(3);
+    expect(payload.cut).toBe("2026-12-23b");
+    expect(payload.gate).toBe(1);
 
     expect(errors, errors.join("\n")).toEqual([]);
     expect((await state(page)).errors).toEqual([]);

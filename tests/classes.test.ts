@@ -12,6 +12,7 @@ describe("class kits", () => {
     expect(combat).toHaveLength(6);
     expect(base.map((ability) => ability.id)).not.toEqual(combat.map((ability) => ability.id));
     expect(base[4]?.id).toBe("form-shift");
+    expect(combat[4]?.id).toBe("form-shift");
   });
 
   it("shifts Chassis-Shifter into combat form", () => {

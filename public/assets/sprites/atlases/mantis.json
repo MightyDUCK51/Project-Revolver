@@ -1,0 +1,301 @@
+{
+  "image": "sprites/atlases/mantis.png",
+  "frames": {
+    "sprites/mantis/attack/mantis_attack_e_01.png": {
+      "x": 0,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_e_02.png": {
+      "x": 48,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_e_03.png": {
+      "x": 96,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_e_04.png": {
+      "x": 144,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_e_05.png": {
+      "x": 192,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_n_01.png": {
+      "x": 240,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_n_02.png": {
+      "x": 288,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_n_03.png": {
+      "x": 0,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_n_04.png": {
+      "x": 48,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_n_05.png": {
+      "x": 96,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_s_01.png": {
+      "x": 144,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_s_02.png": {
+      "x": 192,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_s_03.png": {
+      "x": 240,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_s_04.png": {
+      "x": 288,
+      "y": 48,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_s_05.png": {
+      "x": 0,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_w_01.png": {
+      "x": 48,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_w_02.png": {
+      "x": 96,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_w_03.png": {
+      "x": 144,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_w_04.png": {
+      "x": 192,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/attack/mantis_attack_w_05.png": {
+      "x": 240,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_e_01.png": {
+      "x": 288,
+      "y": 96,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_e_02.png": {
+      "x": 0,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_e_03.png": {
+      "x": 48,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_n_01.png": {
+      "x": 96,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_n_02.png": {
+      "x": 144,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_n_03.png": {
+      "x": 192,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_s_01.png": {
+      "x": 240,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_s_02.png": {
+      "x": 288,
+      "y": 144,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_s_03.png": {
+      "x": 0,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_w_01.png": {
+      "x": 48,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_w_02.png": {
+      "x": 96,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/hit/mantis_hit_w_03.png": {
+      "x": 144,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_e_01.png": {
+      "x": 192,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_e_02.png": {
+      "x": 240,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_e_03.png": {
+      "x": 288,
+      "y": 192,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_e_04.png": {
+      "x": 0,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_n_01.png": {
+      "x": 48,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_n_02.png": {
+      "x": 96,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_n_03.png": {
+      "x": 144,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_n_04.png": {
+      "x": 192,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_s_01.png": {
+      "x": 240,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_s_02.png": {
+      "x": 288,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_s_03.png": {
+      "x": 0,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_s_04.png": {
+      "x": 48,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_w_01.png": {
+      "x": 96,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_w_02.png": {
+      "x": 144,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_w_03.png": {
+      "x": 192,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    },
+    "sprites/mantis/idle/mantis_idle_w_04.png": {
+      "x": 240,
+      "y": 288,
+      "w": 48,
+      "h": 48
+    }
+  },
+  "meta": {
+    "image": "sprites/atlases/mantis.png",
+    "frames": 48,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "cols": 7,
+    "rows": 7
+  }
+}

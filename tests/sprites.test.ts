@@ -59,6 +59,8 @@ describe("cleaned sprite catalogs", () => {
     expect(vex.pivotX).toBe(32);
     expect(vex.pivotY).toBe(56);
     expect(existsSync(join(process.cwd(), "public/assets", chassisSpritePath("base", "attack", "w", 5)))).toBe(true);
+    expect(existsSync(join(process.cwd(), "public/assets", chassisSpritePath("mantis", "idle", "e", 1)))).toBe(true);
+    expect(existsSync(join(process.cwd(), "public/assets", chassisSpritePath("symbiont", "hit", "w", 3)))).toBe(true);
     expect(existsSync(join(process.cwd(), "public/assets", vexSpritePath("attack_hose", "e", 5)))).toBe(true);
     expect(existsSync(join(process.cwd(), "public/assets", vexSpritePath("attack_wrench", "n", 5)))).toBe(true);
   });

@@ -7,8 +7,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sha = await requireSha(root);
 const payload = {
   name: "Chamber-6",
-  cut: "2026-12-23",
-  gate: 3,
+  cut: "2026-12-23b",
+  gate: 1,
   sha,
   builtAt: new Date().toISOString(),
 };
