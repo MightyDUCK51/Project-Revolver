@@ -317,19 +317,18 @@ test("AC-3 Symbiont siphon damages enemies, restores HULL, and stays palette-loc
   const patrol = (await state(page)).enemies.find((enemy) => enemy.alive);
   expect(patrol).toBeTruthy();
   await page.evaluate((pos) => {
-    (window as unknown as { __REVOLVER__: { teleport: (x: number, y: number) => void } }).__REVOLVER__.teleport(pos.x - 22, pos.y);
+    (window as unknown as { __REVOLVER__: { teleport: (x: number, y: number) => void } }).__REVOLVER__.teleport(pos.x - 28, pos.y);
   }, patrol!);
-  const before = await state(page);
-  expect(before.form).toBe("symbiont");
-  expect(before.player!.alive).toBe(true);
-  expect(before.player!.hp).toBeLessThan(before.player!.maxHp);
-  const enemyBefore = before.enemies.find((enemy) => enemy.id === patrol!.id)!;
+  const primed = await state(page);
+  expect(primed.form).toBe("symbiont");
+  expect(primed.player!.alive).toBe(true);
+  expect(primed.player!.hp).toBeLessThan(primed.player!.maxHp);
+  const enemyBefore = primed.enemies.find((enemy) => enemy.id === patrol!.id)!;
   await aimAt(page, enemyBefore.screenX, enemyBefore.screenY);
-  await fireSlot(page, 1, 90);
-  await expect
-    .poll(async () => (await state(page)).enemies.find((enemy) => enemy.id === patrol!.id)?.hp ?? 0)
-    .toBeLessThan(enemyBefore.hp);
+  const before = await state(page);
+  await fireSlot(page, 1, 50);
   const afterSiphon = await state(page);
+  expect(afterSiphon.enemies.find((enemy) => enemy.id === patrol!.id)?.hp ?? 0).toBeLessThan(enemyBefore.hp);
   expect(afterSiphon.form).toBe("symbiont");
   expect(afterSiphon.player!.alive).toBe(true);
   expect(afterSiphon.player!.hp).toBeGreaterThan(before.player!.hp);
