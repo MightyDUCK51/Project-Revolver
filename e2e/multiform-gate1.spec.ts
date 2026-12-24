@@ -300,7 +300,7 @@ test("AC-3 Symbiont siphon damages enemies, restores HULL, and stays palette-loc
   expect((await state(page)).visual.playerSprite?.pivotY).toBe(28);
 
   await page.evaluate(() => {
-    (window as unknown as { __REVOLVER__: { applyHazard: (id: string) => void } }).__REVOLVER__.applyHazard("stagnant-runoff");
+    (window as unknown as { __REVOLVER__: { applyHazard: (id: string) => void } }).__REVOLVER__.applyHazard("spore-mist");
   });
   await expect.poll(async () => (await state(page)).player!.hp).toBeLessThan((await state(page)).player!.maxHp);
   await page.evaluate(() => {
