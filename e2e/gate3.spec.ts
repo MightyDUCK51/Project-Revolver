@@ -329,7 +329,7 @@ for (const klass of [
 
     const version = await page.request.get("/version.json");
     const payload = (await version.json()) as { sha: string; gate: number; name: string };
-    expect(payload.gate).toBe(2);
+    expect(payload.gate).toBe(3);
     expect(payload.name).toBe("Chamber-6");
     expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
     const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");

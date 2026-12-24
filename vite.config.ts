@@ -10,7 +10,7 @@ function versionPlugin(): Plugin {
     const payload = {
       name: "Chamber-6",
       cut: "2026-12-23",
-      gate: 2,
+      gate: 3,
       sha,
       builtAt: new Date().toISOString(),
     };

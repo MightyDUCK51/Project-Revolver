@@ -141,7 +141,7 @@ for (const viewport of [
   });
 }
 
-test("version.json reports Chamber-6 cut 2026-12-23 gate 2", async ({ page }) => {
+test("version.json reports Chamber-6 cut 2026-12-23 gate 3", async ({ page }) => {
   const errors = attachErrorGuards(page);
   await page.goto("/");
   const version = await page.request.get("/version.json");
@@ -149,7 +149,7 @@ test("version.json reports Chamber-6 cut 2026-12-23 gate 2", async ({ page }) =>
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
   expect(payload.cut).toBe("2026-12-23");
-  expect(payload.gate).toBe(2);
+  expect(payload.gate).toBe(3);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
   expect(payload.sha).not.toBe("unknown");
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
