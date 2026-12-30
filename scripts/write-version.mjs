@@ -8,7 +8,7 @@ const sha = await requireSha(root);
 const payload = {
   name: "Chamber-6",
   cut: "2026-12-23b",
-  gate: 1,
+  gate: 2,
   sha,
   builtAt: new Date().toISOString(),
 };

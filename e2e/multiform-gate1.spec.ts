@@ -204,7 +204,7 @@ test("AC-1 cycles four Chassis-Shifter forms with distinct HUD bars and planted 
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
   expect(payload.cut).toBe("2026-12-23b");
-  expect(payload.gate).toBe(1);
+  expect(payload.gate).toBe(2);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
   expect(metaSha).toBe(payload.sha);

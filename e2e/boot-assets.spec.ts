@@ -84,6 +84,6 @@ test("fresh boot loads atlases in under 40 HTTP requests with assetsReady", asyn
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
   expect(payload.cut).toBe("2026-12-23b");
-  expect(payload.gate).toBe(1);
+  expect(payload.gate).toBe(2);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 });

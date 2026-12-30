@@ -393,7 +393,7 @@ test("FX-04 boss, loot, loadout, and exotic combat", async ({ page }) => {
 
   const version = await page.request.get("/version.json");
   const payload = (await version.json()) as { sha: string; gate: number; name: string };
-  expect(payload.gate).toBe(1);
+  expect(payload.gate).toBe(2);
   expect(payload.name).toBe("Chamber-6");
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
 

@@ -409,7 +409,7 @@ test.beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true });
 });
 
-test("AC-7 version.json reports Chamber-6 cut 2026-12-23b gate 1", async ({ page }) => {
+test("AC-7 version.json reports Chamber-6 cut 2026-12-23b gate 2", async ({ page }) => {
   const errors = attachErrorGuards(page);
   await page.goto("/");
   const version = await page.request.get("/version.json");
@@ -417,7 +417,7 @@ test("AC-7 version.json reports Chamber-6 cut 2026-12-23b gate 1", async ({ page
   const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
   expect(payload.name).toBe("Chamber-6");
   expect(payload.cut).toBe("2026-12-23b");
-  expect(payload.gate).toBe(1);
+  expect(payload.gate).toBe(2);
   expect(payload.sha).toMatch(/^[0-9a-f]{7,40}$/i);
   expect(payload.sha).not.toBe("unknown");
   const metaSha = await page.locator('meta[name="revolver-sha"]').getAttribute("content");
@@ -613,7 +613,7 @@ for (const klass of [
     const payload = (await version.json()) as { sha: string; name: string; cut: string; gate: number };
     expect(payload.name).toBe("Chamber-6");
     expect(payload.cut).toBe("2026-12-23b");
-    expect(payload.gate).toBe(1);
+    expect(payload.gate).toBe(2);
 
     expect(errors, errors.join("\n")).toEqual([]);
     expect((await state(page)).errors).toEqual([]);
